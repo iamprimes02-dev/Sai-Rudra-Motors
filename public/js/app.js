@@ -732,7 +732,7 @@ function initHomePage() {
                 vpGrid.appendChild(card);
               });
             } else {
-              activeVehicleSupplierIds = new Set();
+              activeVehicleSupplierIds = null;
               vpTitle.textContent = `No Parts Found for ${vehicleStr}`;
               vpGrid.innerHTML = `
                 <div class="vp-empty-msg" style="grid-column:1/-1;background:#FFFFFF;border:1px dashed #D1D5DB;border-radius:12px;padding:24px;text-align:center;">
