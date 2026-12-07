@@ -29,7 +29,7 @@ const OFFICIAL_DISTRIBUTORS = [
   },
   {
     id: 3,
-    name: 'Rotex Brake Discs',
+    name: 'KONFI Brake Discs',
     logo: '03_rotex_brake_discs.png',
     category: 'braking',
     categoryLabel: 'Brakes',
@@ -39,17 +39,17 @@ const OFFICIAL_DISTRIBUTORS = [
   },
   {
     id: 4,
-    name: 'MX Mark Xtralife',
+    name: 'MTX Mark Xtralife',
     logo: '04_mx_mark_xtralife.png',
-    category: 'electrical',
-    categoryLabel: 'Auto Spares',
-    description: 'Electrical, ignition, and mechanical replacement parts.',
+    category: 'suspension',
+    categoryLabel: 'Suspension & Steering',
+    description: 'Shock absorbers, strut assemblies, and suspension replacement parts.',
     partCount: 0,
     logoUrl: '/logos/04_mx_mark_xtralife.png'
   },
   {
-    id: 5,
-    name: 'Ceekay Exedy Clutches',
+    id: 48,
+    name: 'JK Maini',
     logo: '05_ceekay_exedy_clutches.png',
     category: 'clutch',
     categoryLabel: 'Clutch & Transmission',
@@ -62,7 +62,7 @@ const OFFICIAL_DISTRIBUTORS = [
     name: 'Mavrod Suspension',
     logo: '06_mavrod_suspension.png',
     category: 'suspension',
-    categoryLabel: 'Suspension',
+    categoryLabel: 'Suspension & Steering',
     description: 'Shock absorbers, strut assemblies, and suspension kits.',
     partCount: 0,
     logoUrl: '/logos/06_mavrod_suspension.png'
@@ -72,14 +72,14 @@ const OFFICIAL_DISTRIBUTORS = [
     name: 'TVS Coolants',
     logo: '07_tvs_coolants.png',
     category: 'fluids',
-    categoryLabel: 'Oils & Coolants',
+    categoryLabel: 'Fluids & Lubricants',
     description: 'Engine radiator coolants and anti-freeze fluids.',
     partCount: 0,
     logoUrl: '/logos/07_tvs_coolants.png'
   },
   {
     id: 8,
-    name: 'MB Techno Rubber',
+    name: 'Dagna Auto Parts',
     logo: '08_mb_techno_rubber.png',
     category: 'rubber',
     categoryLabel: 'Rubber Parts',
@@ -314,6 +314,338 @@ function makePartContactBtn(partId, supplier, partNameOrRef, vehicles) {
   return btn;
 }
 
+// Global Shared Quote List + Drawer + Vehicle Context (localStorage persisted)
+const QUOTE_STORAGE_KEY = 'srm_quote_list';
+const VEHICLE_STORAGE_KEY = 'srm_vehicle_context';
+
+function loadStoredQuoteItems() {
+  try {
+    const raw = localStorage.getItem(QUOTE_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item) => {
+        if (typeof item === 'string') return { name: item, qty: 1 };
+        if (item && typeof item.name === 'string') return { name: item.name, qty: Math.max(1, Number(item.qty) || 1) };
+        return null;
+      })
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+function saveStoredQuoteItems(items) {
+  try {
+    localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify(items));
+  } catch {}
+}
+
+function getVehicleContext() {
+  try {
+    return localStorage.getItem(VEHICLE_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function setVehicleContext(val) {
+  const clean = String(val || '').trim();
+  try {
+    if (clean) localStorage.setItem(VEHICLE_STORAGE_KEY, clean);
+    else localStorage.removeItem(VEHICLE_STORAGE_KEY);
+  } catch {}
+  syncVehicleContextUI(clean);
+}
+
+function syncVehicleContextUI(vehicleStr) {
+  const pill = document.getElementById('vehicleContextPill');
+  const valEl = document.getElementById('vcpValue');
+  if (pill && valEl) {
+    if (vehicleStr) {
+      valEl.textContent = vehicleStr;
+      pill.classList.remove('hidden');
+    } else {
+      pill.classList.add('hidden');
+    }
+  }
+  const widgetVeh = document.getElementById('widgetVehicleInput');
+  if (widgetVeh && vehicleStr && !widgetVeh.value.trim()) {
+    widgetVeh.value = vehicleStr;
+  }
+  const drawerVeh = document.getElementById('drawerVehicleInput');
+  if (drawerVeh && vehicleStr && !drawerVeh.value.trim()) {
+    drawerVeh.value = vehicleStr;
+  }
+}
+
+function renderGlobalQuoteUI() {
+  const items = loadStoredQuoteItems();
+  const totalQty = items.reduce((sum, it) => sum + (it.qty || 1), 0);
+
+  document.querySelectorAll('.quote-list-count, #quoteListCount').forEach((el) => {
+    el.textContent = totalQty;
+  });
+
+  // Sync #quickInquiry selected list
+  const emptyEl = document.getElementById('quoteListEmpty');
+  const chipsEl = document.getElementById('quoteListChips');
+  const clearQuoteBtn = document.getElementById('clearQuoteListBtn');
+
+  if (emptyEl && chipsEl) {
+    if (items.length === 0) {
+      emptyEl.classList.remove('hidden');
+      chipsEl.classList.add('hidden');
+      chipsEl.innerHTML = '';
+      if (clearQuoteBtn) clearQuoteBtn.classList.add('hidden');
+    } else {
+      emptyEl.classList.add('hidden');
+      chipsEl.classList.remove('hidden');
+      if (clearQuoteBtn) clearQuoteBtn.classList.remove('hidden');
+      chipsEl.innerHTML = '';
+      items.forEach((item, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'sq-chip';
+        const label = item.qty > 1 ? `${item.name} × ${item.qty}` : item.name;
+        chip.innerHTML = `<span>${escapeHtml(label)}</span><button type="button" class="sq-chip-remove" aria-label="Remove ${escapeAttr(item.name)}">&times;</button>`;
+        chip.querySelector('.sq-chip-remove').addEventListener('click', () => {
+          const next = loadStoredQuoteItems();
+          next.splice(idx, 1);
+          saveStoredQuoteItems(next);
+          renderGlobalQuoteUI();
+        });
+        chipsEl.appendChild(chip);
+      });
+    }
+  }
+
+  // Sync Slide-Over Drawer items
+  const dEmpty = document.getElementById('drawerEmpty');
+  const dList = document.getElementById('drawerItemsList');
+  const dClear = document.getElementById('drawerClearAllBtn');
+  if (dEmpty && dList) {
+    if (items.length === 0) {
+      dEmpty.classList.remove('hidden');
+      dList.classList.add('hidden');
+      dList.innerHTML = '';
+      if (dClear) dClear.classList.add('hidden');
+    } else {
+      dEmpty.classList.add('hidden');
+      dList.classList.remove('hidden');
+      if (dClear) dClear.classList.remove('hidden');
+      dList.innerHTML = '';
+      items.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'qd-item-row';
+        row.innerHTML = `
+          <span class="qd-item-name">${escapeHtml(item.name)}</span>
+          <div class="qd-qty-controls">
+            <button type="button" class="qd-qty-btn qd-minus" aria-label="Decrease quantity">&minus;</button>
+            <span class="qd-qty-val">${item.qty}</span>
+            <button type="button" class="qd-qty-btn qd-plus" aria-label="Increase quantity">+</button>
+            <button type="button" class="qd-remove-btn" aria-label="Remove item">&times;</button>
+          </div>
+        `;
+        row.querySelector('.qd-minus').addEventListener('click', () => {
+          const next = loadStoredQuoteItems();
+          if (next[idx]) {
+            if (next[idx].qty > 1) next[idx].qty -= 1;
+            else next.splice(idx, 1);
+            saveStoredQuoteItems(next);
+            renderGlobalQuoteUI();
+          }
+        });
+        row.querySelector('.qd-plus').addEventListener('click', () => {
+          const next = loadStoredQuoteItems();
+          if (next[idx]) {
+            next[idx].qty += 1;
+            saveStoredQuoteItems(next);
+            renderGlobalQuoteUI();
+          }
+        });
+        row.querySelector('.qd-remove-btn').addEventListener('click', () => {
+          const next = loadStoredQuoteItems();
+          next.splice(idx, 1);
+          saveStoredQuoteItems(next);
+          renderGlobalQuoteUI();
+        });
+        dList.appendChild(row);
+      });
+    }
+  }
+
+  // Sync brand +Quote buttons & Top Category tiles
+  const namesSet = new Set(items.map((it) => it.name));
+  document.querySelectorAll('.btn-add-quote[data-quote-brand]').forEach((btn) => {
+    const name = btn.getAttribute('data-quote-brand');
+    const added = namesSet.has(name);
+    btn.classList.toggle('added', added);
+    btn.textContent = added ? '✓ Added' : '+ Quote';
+  });
+  document.querySelectorAll('.cat-tile[data-quote-item]').forEach((tile) => {
+    const name = tile.getAttribute('data-quote-item');
+    const added = namesSet.has(name);
+    tile.classList.toggle('selected', added);
+    const pill = tile.querySelector('.cat-quote-pill');
+    if (pill) pill.textContent = added ? 'Added ✓' : '+ Add to Quote';
+  });
+}
+
+function toggleGlobalQuoteItem(itemName) {
+  if (!itemName) return;
+  const items = loadStoredQuoteItems();
+  const idx = items.findIndex((it) => it.name === itemName);
+  if (idx === -1) {
+    items.push({ name: itemName, qty: 1 });
+    showToast(`Added "${itemName}" to Quote List`);
+  } else {
+    items.splice(idx, 1);
+    showToast(`Removed "${itemName}" from Quote List`);
+  }
+  saveStoredQuoteItems(items);
+  renderGlobalQuoteUI();
+}
+
+function initGlobalQuoteDrawer() {
+  const overlay = document.getElementById('quoteDrawerOverlay');
+  const openBtns = [
+    document.getElementById('headerQuoteListBtn'),
+    document.getElementById('mobileQuoteBarBtn'),
+  ].filter(Boolean);
+  const closeBtn = document.getElementById('closeQuoteDrawerBtn');
+  const clearAllBtn = document.getElementById('drawerClearAllBtn');
+  const sendWaBtn = document.getElementById('drawerSendWaBtn');
+  const copyBtn = document.getElementById('drawerCopyBtn');
+  const drawerVeh = document.getElementById('drawerVehicleInput');
+
+  function openDrawer() {
+    if (!overlay) return;
+    if (drawerVeh && !drawerVeh.value.trim()) {
+      const ctx = getVehicleContext();
+      if (ctx) drawerVeh.value = ctx;
+    }
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeDrawer() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach((btn) => btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    openDrawer();
+  }));
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeDrawer();
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeDrawer();
+    }
+  });
+
+  if (drawerVeh) {
+    drawerVeh.addEventListener('input', () => {
+      setVehicleContext(drawerVeh.value);
+    });
+  }
+
+  if (clearAllBtn) {
+    clearAllBtn.addEventListener('click', () => {
+      saveStoredQuoteItems([]);
+      renderGlobalQuoteUI();
+      showToast('Quote list cleared');
+    });
+  }
+
+  function buildDrawerMessage() {
+    const items = loadStoredQuoteItems();
+    const veh = (drawerVeh && drawerVeh.value.trim()) || getVehicleContext();
+    const lines = items.map((it) => `• ${it.name}${it.qty > 1 ? ` (Qty: ${it.qty})` : ''}`);
+    return (
+      'Hello Sai Rudra Motors,\n' +
+      'Please share stock availability & wholesale/retail rates for:\n\n' +
+      (veh ? `• Vehicle: ${veh}\n` : '') +
+      (lines.length > 0 ? lines.join('\n') + '\n\n' : '• General parts availability\n\n') +
+      'Thank you.'
+    );
+  }
+
+  if (sendWaBtn) {
+    sendWaBtn.addEventListener('click', () => {
+      const msg = buildDrawerMessage();
+      const num = window.whatsappNumber || whatsappNumber || '';
+      const link = buildContactLink(num, msg);
+      if (link) window.open(link, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(buildDrawerMessage());
+        showToast('Quote list copied to clipboard');
+      } catch {
+        showToast('Unable to copy text', 'error');
+      }
+    });
+  }
+
+  // Persistent vehicle context pill handlers
+  const vcpClear = document.getElementById('vcpClearBtn');
+  if (vcpClear) {
+    vcpClear.addEventListener('click', () => {
+      setVehicleContext('');
+    });
+  }
+  const vcpChange = document.getElementById('vcpChangeBtn');
+  if (vcpChange) {
+    vcpChange.addEventListener('click', () => {
+      const card = document.getElementById('vehicleSearchCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const makeSel = document.getElementById('vsMake');
+      if (makeSel) setTimeout(() => makeSel.focus(), 350);
+    });
+  }
+
+  syncVehicleContextUI(getVehicleContext());
+  renderGlobalQuoteUI();
+}
+
+// Live IST Counter Status (Mon-Sat, 9:00 AM - 8:00 PM Asia/Kolkata)
+function initIstCounterStatus() {
+  const el = document.getElementById('istCounterStatus');
+  if (!el) return;
+  try {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Kolkata',
+      weekday: 'short',
+      hour: 'numeric',
+      hour12: false,
+    }).formatToParts(now);
+    const weekday = (parts.find((p) => p.type === 'weekday') || {}).value || '';
+    const hour = Number((parts.find((p) => p.type === 'hour') || {}).value || 0);
+    const isSunday = weekday === 'Sun';
+    const isOpen = !isSunday && hour >= 9 && hour < 20;
+
+    if (isOpen) {
+      el.innerHTML = '<span class="live-dot-green"></span> Counter Open &middot; Quick WhatsApp Replies';
+      el.classList.remove('is-after-hours');
+    } else {
+      el.innerHTML = '<span class="live-dot-amber"></span> After Hours &middot; Leave list for 9 AM dispatch';
+      el.classList.add('is-after-hours');
+    }
+  } catch {}
+}
+
 // Home Page: Distributor Brand Showcase, Quote List, Vehicle Search & Enquiry
 function initHomePage() {
   const grid = document.getElementById('supplierGrid');
@@ -331,7 +663,6 @@ function initHomePage() {
   let activeCategory = 'all';
   let activeVehicleSupplierIds = null;
   let liveMakesMap = null;
-  const quoteItems = [];
 
   const VEHICLE_MODELS = {
     'Maruti Suzuki': ['Swift', 'Dzire', 'Ertiga', 'Baleno', 'Brezza', 'WagonR', 'Alto', 'Ciaz', 'Eeco'],
@@ -344,64 +675,11 @@ function initHomePage() {
   };
 
   function renderQuoteList() {
-    const countEl = document.getElementById('quoteListCount');
-    const emptyEl = document.getElementById('quoteListEmpty');
-    const chipsEl = document.getElementById('quoteListChips');
-    const clearQuoteBtn = document.getElementById('clearQuoteListBtn');
-
-    if (countEl) countEl.textContent = quoteItems.length;
-
-    if (emptyEl && chipsEl) {
-      if (quoteItems.length === 0) {
-        emptyEl.classList.remove('hidden');
-        chipsEl.classList.add('hidden');
-        chipsEl.innerHTML = '';
-        if (clearQuoteBtn) clearQuoteBtn.classList.add('hidden');
-      } else {
-        emptyEl.classList.add('hidden');
-        chipsEl.classList.remove('hidden');
-        if (clearQuoteBtn) clearQuoteBtn.classList.remove('hidden');
-        chipsEl.innerHTML = '';
-        quoteItems.forEach((item, idx) => {
-          const chip = document.createElement('span');
-          chip.className = 'sq-chip';
-          chip.innerHTML = `<span>${escapeHtml(item)}</span><button type="button" class="sq-chip-remove" aria-label="Remove ${escapeAttr(item)}">&times;</button>`;
-          chip.querySelector('.sq-chip-remove').addEventListener('click', () => {
-            quoteItems.splice(idx, 1);
-            renderQuoteList();
-            syncQuoteButtonsState();
-          });
-          chipsEl.appendChild(chip);
-        });
-      }
-    }
-    syncQuoteButtonsState();
-  }
-
-  function syncQuoteButtonsState() {
-    document.querySelectorAll('.btn-add-quote[data-quote-brand]').forEach((btn) => {
-      const name = btn.getAttribute('data-quote-brand');
-      const added = quoteItems.includes(name);
-      btn.classList.toggle('added', added);
-      btn.textContent = added ? '✓ Added' : '+ Quote';
-    });
-    document.querySelectorAll('.cat-tile[data-quote-item]').forEach((tile) => {
-      const name = tile.getAttribute('data-quote-item');
-      tile.classList.toggle('selected', quoteItems.includes(name));
-    });
+    renderGlobalQuoteUI();
   }
 
   function toggleQuoteItem(itemName) {
-    if (!itemName) return;
-    const idx = quoteItems.indexOf(itemName);
-    if (idx === -1) {
-      quoteItems.push(itemName);
-      showToast(`Added "${itemName}" to Quote List`);
-    } else {
-      quoteItems.splice(idx, 1);
-      showToast(`Removed "${itemName}" from Quote List`);
-    }
-    renderQuoteList();
+    toggleGlobalQuoteItem(itemName);
   }
 
   function updateBrandCounters(total) {
@@ -458,7 +736,8 @@ function initHomePage() {
 
       const logoUrl = s.logoUrl || (s.logo ? `/logos/${s.logo}` : '/logos/01_sangsin_brakes.png');
       const categoryLabel = s.categoryLabel || s.category || 'Auto Spares';
-      const isAdded = quoteItems.includes(s.name);
+      const storedQuotes = loadStoredQuoteItems();
+      const isAdded = storedQuotes.some((it) => it.name === s.name);
 
       card.innerHTML = `
         <a href="/supplier/${s.id}" class="brand-logo-stage" aria-label="View ${escapeHtml(s.name)} catalogue">
@@ -681,6 +960,9 @@ function initHomePage() {
       const cat = vsCategory ? vsCategory.value : 'all';
 
       const vehicleStr = [make, model].filter(Boolean).join(' ');
+      if (vehicleStr) {
+        setVehicleContext(vehicleStr);
+      }
       const vInput = document.getElementById('widgetVehicleInput');
       if (vehicleStr && vInput) {
         vInput.value = vehicleStr;
@@ -783,8 +1065,8 @@ function initHomePage() {
   const clearQuoteBtn = document.getElementById('clearQuoteListBtn');
   if (clearQuoteBtn) {
     clearQuoteBtn.addEventListener('click', () => {
-      quoteItems.length = 0;
-      renderQuoteList();
+      saveStoredQuoteItems([]);
+      renderGlobalQuoteUI();
       showToast('Quote list cleared');
     });
   }
@@ -832,6 +1114,26 @@ function initHomePage() {
     });
   });
 
+  // Restore & persist Name / Workshop + Enquiry Type in localStorage
+  const widgetNameEl = document.getElementById('widgetNameInput');
+  const widgetTypeEl = document.getElementById('widgetEnquiryTypeSelect');
+  try {
+    const savedName = localStorage.getItem('srm_workshop_name');
+    const savedType = localStorage.getItem('srm_enquiry_type');
+    if (widgetNameEl && savedName && !widgetNameEl.value) widgetNameEl.value = savedName;
+    if (widgetTypeEl && savedType && !widgetTypeEl.value) widgetTypeEl.value = savedType;
+  } catch {}
+  if (widgetNameEl) {
+    widgetNameEl.addEventListener('input', () => {
+      try { localStorage.setItem('srm_workshop_name', widgetNameEl.value.trim()); } catch {}
+    });
+  }
+  if (widgetTypeEl) {
+    widgetTypeEl.addEventListener('change', () => {
+      try { localStorage.setItem('srm_enquiry_type', widgetTypeEl.value); } catch {}
+    });
+  }
+
   function buildEnquiryPayload() {
     const name = document.getElementById('widgetNameInput')?.value.trim() || '';
     const phone = document.getElementById('widgetPhoneInput')?.value.trim() || '';
@@ -839,8 +1141,10 @@ function initHomePage() {
     const brand = document.getElementById('widgetBrandSelect')?.value.trim() || 'Any Brand';
     const vehicle = document.getElementById('widgetVehicleInput')?.value.trim() || '';
     const rawPart = document.getElementById('widgetPartInput')?.value.trim() || '';
+    const storedQuotes = loadStoredQuoteItems();
+    const quoteLabels = storedQuotes.map((it) => it.qty > 1 ? `${it.name} (x${it.qty})` : it.name);
     const combinedParts = [
-      ...(quoteItems.length > 0 ? ['Quote List: ' + quoteItems.join(', ')] : []),
+      ...(quoteLabels.length > 0 ? ['Quote List: ' + quoteLabels.join(', ')] : []),
       ...(rawPart ? [rawPart] : []),
     ].join(' | ') || 'Genuine Replacement Parts';
 
@@ -883,11 +1187,6 @@ function initHomePage() {
         document.getElementById('widgetNameInput')?.focus();
         return;
       }
-      if (!phone) {
-        showToast('Please enter your phone number', 'error');
-        document.getElementById('widgetPhoneInput')?.focus();
-        return;
-      }
       if (!enquiryType) {
         showToast('Please select an enquiry type', 'error');
         document.getElementById('widgetEnquiryTypeSelect')?.focus();
@@ -898,6 +1197,11 @@ function initHomePage() {
         document.getElementById('widgetVehicleInput')?.focus();
         return;
       }
+
+      try {
+        localStorage.setItem('srm_workshop_name', name);
+        localStorage.setItem('srm_enquiry_type', enquiryType);
+      } catch {}
 
       fetch('/api/inquiries', {
         method: 'POST',
@@ -989,6 +1293,8 @@ function initMobileNav() {
 // DOM Ready
 document.addEventListener('DOMContentLoaded', () => {
   loadConfig();
+  initIstCounterStatus();
+  initGlobalQuoteDrawer();
   initImageViewer();
   initHomePage();
   initBackToTop();

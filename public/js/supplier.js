@@ -100,6 +100,12 @@
           : 'Genuine Company Stock';
       }
 
+      // Hide empty filter bar on 0-SKU supplier pages (e.g. /supplier/2)
+      const filterBar = document.getElementById('catalogueFilterBar');
+      if (filterBar) {
+        filterBar.classList.toggle('hidden', allParts.length === 0);
+      }
+
       // Build cascading Company -> Model index from part vehicles
       buildCompanyModelFilters(allParts);
 

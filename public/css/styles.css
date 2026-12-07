@@ -204,6 +204,28 @@ textarea {
   flex-shrink: 0;
 }
 
+.live-dot-amber {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #F59E0B;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.ist-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #34D399;
+}
+
+.ist-status-pill.is-after-hours {
+  color: #FCD34D;
+}
+
 /* ==========================================================================
    2. Main White Navbar
    ========================================================================== */
@@ -622,6 +644,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.32em;
   height: 48px;
   padding: 0 24px;
   background: rgba(255, 255, 255, 0.04);
@@ -868,6 +891,14 @@ textarea {
    ========================================================================== */
 .srm-section {
   padding: 64px 0;
+  scroll-margin-top: 90px;
+}
+
+#topCategories,
+#brandsSection,
+#quickInquiry,
+#aboutSrm {
+  scroll-margin-top: 90px;
 }
 
 .srm-section-white {
@@ -976,10 +1007,34 @@ textarea {
   line-height: 1.25;
 }
 
-.cat-tile span:last-child {
+.cat-brand-sub {
   font-size: 0.74rem;
   color: #6B7280;
   margin-top: 3px;
+}
+
+.cat-quote-pill {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #4B5563;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  transition: all 0.15s;
+}
+
+.cat-tile:hover .cat-quote-pill {
+  border-color: #111827;
+  color: #111827;
+}
+
+.cat-tile.selected .cat-quote-pill {
+  background: var(--srm-wa-green);
+  border-color: var(--srm-wa-green);
+  color: #FFFFFF;
 }
 
 /* ==========================================================================
@@ -1139,7 +1194,7 @@ textarea {
   background: #FFFFFF;
   border: 1px solid #EAECEF;
   border-radius: 12px;
-  padding: 12px;
+  padding: 16px;
   overflow: hidden;
 }
 
@@ -1147,6 +1202,7 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  border-radius: 8px;
 }
 
 .brand-card-footer {
@@ -1979,6 +2035,234 @@ textarea {
   gap: 12px;
 }
 
+@media (min-width: 769px) {
+  .srm-footer-subline .subline-flex {
+    padding-right: 76px;
+  }
+}
+
+/* ==========================================================================
+   Vehicle Context Pill & Optional Label
+   ========================================================================== */
+.vehicle-context-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: #F3F4F6;
+  border: 1px solid #D1D5DB;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: #374151;
+  margin-bottom: 18px;
+}
+
+.vcp-action {
+  background: none;
+  border: none;
+  color: var(--srm-red);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.vcp-clear {
+  background: none;
+  border: none;
+  color: #6B7280;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.label-opt {
+  color: #9CA3AF;
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Slide-Over Quote List Drawer
+   ========================================================================== */
+.quote-drawer-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 11, 13, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 450;
+  justify-content: flex-end;
+}
+
+.quote-drawer-overlay.open {
+  display: flex;
+}
+
+.quote-drawer {
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.25);
+}
+
+.qd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 22px;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.qd-header h3 {
+  font-family: var(--srm-font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0A0A0C;
+}
+
+.qd-sub {
+  font-size: 0.8rem;
+  color: #6B7280;
+}
+
+.qd-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #E5E7EB;
+  background: #F9FAFB;
+  color: #111827;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.qd-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 22px;
+}
+
+.qd-vehicle-box {
+  margin-bottom: 18px;
+}
+
+.qd-vehicle-box label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.qd-vehicle-box input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #D1D5DB;
+  border-radius: 10px;
+  background: #F9FAFB;
+  font-size: 0.88rem;
+  color: #111827;
+}
+
+.qd-items-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #111827;
+  margin-bottom: 10px;
+}
+
+.qd-empty {
+  background: #F8F9FA;
+  border: 1px dashed #D1D5DB;
+  border-radius: 12px;
+  padding: 20px;
+  font-size: 0.84rem;
+  color: #6B7280;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.qd-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qd-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #F8F9FA;
+  border: 1px solid #EAECEF;
+  border-radius: 10px;
+}
+
+.qd-item-name {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #111827;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.qd-qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.qd-qty-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid #D1D5DB;
+  background: #FFFFFF;
+  color: #111827;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qd-qty-val {
+  min-width: 18px;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.qd-remove-btn {
+  background: none;
+  border: none;
+  color: #9CA3AF;
+  font-size: 1.15rem;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.qd-remove-btn:hover {
+  color: var(--srm-red);
+}
+
+.qd-footer {
+  padding: 16px 22px;
+  border-top: 1px solid #E5E7EB;
+  display: flex;
+  gap: 10px;
+}
+
 /* ==========================================================================
    15. Floating WhatsApp Button
    ========================================================================== */
@@ -2603,34 +2887,49 @@ textarea {
   right: 0;
   background: #FFFFFF;
   border-top: 1px solid #E5E7EB;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1.25fr;
   padding: 8px 12px;
   gap: 8px;
-  z-index: 180;
+  z-index: 260;
 }
 
 .dock-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   height: 44px;
-  border-radius: 8px;
-  font-size: 0.88rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
   border: none;
 }
 
-.dock-phone {
-  background: #F3F4F6;
-  color: #111827;
+.dock-phone,
+.dock-quote {
+  background: #111827;
+  color: #FFFFFF;
 }
 
 .dock-wa {
   background: var(--srm-wa-green);
   color: #FFFFFF;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding-bottom: 68px;
+  }
+  .srm-floating-wa {
+    display: none !important;
+  }
+  .srm-back-to-top {
+    bottom: 76px !important;
+    right: 16px !important;
+  }
 }
 
 .srm-back-to-top {

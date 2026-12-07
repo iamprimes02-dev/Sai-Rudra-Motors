@@ -7,8 +7,8 @@
   <title>SRM. — Sai Rudra Motors | Genuine Car &amp; Commercial Spares</title>
   <meta name="description"
     content="Authorized wholesale and retail distributors for genuine automotive spare parts across Karnataka. Supplying workshops, mechanics, fleet owners, and spare parts shops with ready stock, genuine GST billing, and daily transport dispatch.">
-  <link rel="stylesheet" href="/css/styles.css?v=6.4">
-  <script src="/js/theme.js?v=6.0"></script>
+  <link rel="stylesheet" href="/css/styles.css?v=7.0">
+  <script src="/js/theme.js?v=7.0"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -26,7 +26,7 @@
         <span class="utility-item hide-mobile">Genuine Car &amp; Commercial Spares &bull; GST Billing &bull; Daily Dispatch</span>
       </div>
       <div class="srm-utility-right">
-        <span class="utility-item hide-mobile">Mon &ndash; Sat: 9:00 AM &ndash; 8:00 PM</span>
+        <span class="ist-status-pill" id="istCounterStatus"><span class="live-dot-green"></span> Counter Hours: Mon&ndash;Sat 9 AM&ndash;8 PM</span>
         <span class="utility-sep hide-mobile">|</span>
         <a href="#" class="utility-link phone-link" aria-label="Phone Number">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
@@ -36,7 +36,6 @@
         </a>
         <a href="#brandsSection" class="utility-link hide-mobile">Parts Brands</a>
         <a href="#quickInquiry" class="utility-link utility-link-red hide-mobile">Trade Counter</a>
-        <a href="/admin" class="utility-link portal-link hide-mobile">Dealer Login</a>
       </div>
     </div>
   </aside>
@@ -67,15 +66,15 @@
       </form>
 
       <div class="srm-nav-actions">
-        <a href="#quickInquiry" class="quote-list-btn" id="headerQuoteListBtn" aria-label="View Quote List">
+        <button type="button" class="quote-list-btn" id="headerQuoteListBtn" aria-label="Open Quote List">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <path d="M16 10a4 4 0 0 1-8 0"></path>
           </svg>
           <span class="hide-mobile">Quote List</span>
-          <span class="quote-badge" id="quoteListCount">0</span>
-        </a>
+          <span class="quote-badge quote-list-count" id="quoteListCount">0</span>
+        </button>
 
         <button class="srm-wa-btn" data-contact-btn="header" aria-label="Instant WhatsApp Enquiry">
           <svg class="wa-icon-svg hide-desktop" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
@@ -98,7 +97,7 @@
         <a href="#quickInquiry" class="drawer-link">Trade Counter</a>
         <a href="#aboutSrm" class="drawer-link">About SRM</a>
         <a href="#" class="drawer-link phone-drawer-link phone-display-val">Contact Counter</a>
-        <a href="/admin" class="drawer-link portal-drawer-link">Dealer Login</a>
+        <a href="/admin" class="drawer-link portal-drawer-link">Admin Login</a>
       </div>
     </div>
   </header>
@@ -108,27 +107,21 @@
     <div class="srm-shell subnav-inner">
       <button type="button" class="subnav-item" data-cat-filter="braking">
         <span>Brake</span>
-        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </button>
       <button type="button" class="subnav-item" data-cat-filter="clutch">
         <span>Transmission &amp; Clutch</span>
-        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </button>
       <button type="button" class="subnav-item" data-cat-filter="filtration">
         <span>Engine &amp; Filters</span>
-        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </button>
       <button type="button" class="subnav-item" data-cat-filter="suspension">
         <span>Suspension &amp; Steering</span>
-        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </button>
       <button type="button" class="subnav-item" data-cat-filter="fluids">
         <span>Oils &amp; Coolants</span>
-        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </button>
       <button type="button" class="subnav-item" data-cat-filter="rubber">
         <span>Rubber &amp; Mountings</span>
-        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </button>
       <a href="#topCategories" class="subnav-item subnav-item-end">TOP CATEGORIES</a>
     </div>
@@ -194,22 +187,22 @@
               Send a photo of the old part, chassis number, or vehicle RC copy on WhatsApp. Our counter team verifies exact fitment and quotes trade/retail rates within minutes.
             </p>
 
-            <div class="fast-track-rows">
+            <div class="fast-track-rows" id="fastTrackRows">
               <div class="ft-row">
                 <span class="ft-cat">Brakes &amp; Rotors</span>
-                <span class="ft-brands">Sangsin, Rotex</span>
+                <span class="ft-brands">Sangsin, KONFI</span>
               </div>
               <div class="ft-row">
                 <span class="ft-cat">Clutch &amp; Driveshafts</span>
-                <span class="ft-brands">Ceekay Exedy, Delphi</span>
+                <span class="ft-brands">JK Maini, Delphi</span>
               </div>
               <div class="ft-row">
-                <span class="ft-cat">Filters &amp; Engine</span>
-                <span class="ft-brands">Autolek, MX Xtralife</span>
+                <span class="ft-cat">Filters &amp; Lubricants</span>
+                <span class="ft-brands">Autolek, Delphi, TVS</span>
               </div>
               <div class="ft-row">
-                <span class="ft-cat">Suspension, Oils &amp; Rubber</span>
-                <span class="ft-brands">Mavrod, HL Mando, Delphi, TVS, MB</span>
+                <span class="ft-cat">Suspension, Steering &amp; Rubber</span>
+                <span class="ft-brands">Mavrod, HL Mando, MTX, Dagna</span>
               </div>
             </div>
 
@@ -289,23 +282,26 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11a7 7 0 0 1 14 0v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5z"></path><line x1="9" y1="12" x2="15" y2="12"></line></svg>
           </span>
           <strong>Brake Pads</strong>
-          <span>Sangsin</span>
+          <span class="cat-brand-sub">Sangsin Brakes</span>
+          <span class="cat-quote-pill">+ Add to Quote</span>
         </button>
 
-        <button type="button" class="cat-tile" data-quote-item="Disc Rotors (Rotex)" data-cat="braking">
+        <button type="button" class="cat-tile" data-quote-item="Disc Rotors (KONFI)" data-cat="braking">
           <span class="cat-icon-box">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="6" r="0.8" fill="currentColor"></circle><circle cx="17" cy="15" r="0.8" fill="currentColor"></circle><circle cx="7" cy="15" r="0.8" fill="currentColor"></circle></svg>
           </span>
           <strong>Disc Rotors</strong>
-          <span>Rotex</span>
+          <span class="cat-brand-sub">KONFI Brake Discs</span>
+          <span class="cat-quote-pill">+ Add to Quote</span>
         </button>
 
-        <button type="button" class="cat-tile" data-quote-item="Clutch Set (Ceekay Exedy)" data-cat="clutch">
+        <button type="button" class="cat-tile" data-quote-item="Clutch Set (JK Maini)" data-cat="clutch">
           <span class="cat-icon-box">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2.5"></circle><line x1="12" y1="4" x2="12" y2="9.5"></line><line x1="12" y1="14.5" x2="12" y2="20"></line><line x1="4" y1="12" x2="9.5" y2="12"></line><line x1="14.5" y1="12" x2="20" y2="12"></line></svg>
           </span>
           <strong>Clutch Set</strong>
-          <span>Ceekay Exedy</span>
+          <span class="cat-brand-sub">JK Maini</span>
+          <span class="cat-quote-pill">+ Add to Quote</span>
         </button>
 
         <button type="button" class="cat-tile" data-quote-item="Driveshafts (Delphi)" data-cat="clutch">
@@ -313,7 +309,8 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="20" y2="12"></line><path d="M4 9v6M8 10v4M16 10v4M20 9v6"></path></svg>
           </span>
           <strong>Driveshafts</strong>
-          <span>Delphi</span>
+          <span class="cat-brand-sub">Delphi Driveshafts</span>
+          <span class="cat-quote-pill">+ Add to Quote</span>
         </button>
 
         <button type="button" class="cat-tile" data-quote-item="Filters (Autolek)" data-cat="filtration">
@@ -321,7 +318,8 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="16" rx="2"></rect><line x1="9" y1="4" x2="9" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line><line x1="15" y1="4" x2="15" y2="20"></line></svg>
           </span>
           <strong>Filters</strong>
-          <span>Autolek</span>
+          <span class="cat-brand-sub">Autolek Filters</span>
+          <span class="cat-quote-pill">+ Add to Quote</span>
         </button>
 
         <button type="button" class="cat-tile" data-quote-item="Shock Absorbers (Mavrod)" data-cat="suspension">
@@ -329,7 +327,8 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21"></line><path d="M8 7h8M8 10h8M8 13h8M8 16h8"></path></svg>
           </span>
           <strong>Shock Absorbers</strong>
-          <span>Mavrod</span>
+          <span class="cat-brand-sub">Mavrod Suspension</span>
+          <span class="cat-quote-pill">+ Add to Quote</span>
         </button>
 
         <button type="button" class="cat-tile" data-quote-item="Steering Parts (HL Mando)" data-cat="suspension">
@@ -337,7 +336,8 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="2.5"></circle><line x1="3.5" y1="11" x2="9.5" y2="11"></line><line x1="14.5" y1="11" x2="20.5" y2="11"></line><line x1="12" y1="14.5" x2="12" y2="21"></line></svg>
           </span>
           <strong>Steering Parts</strong>
-          <span>HL Mando</span>
+          <span class="cat-brand-sub">HL Mando</span>
+          <span class="cat-quote-pill">+ Add to Quote</span>
         </button>
 
         <button type="button" class="cat-tile" data-quote-item="Engine Oils (Delphi)" data-cat="fluids">
@@ -345,7 +345,8 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
           </span>
           <strong>Engine Oils</strong>
-          <span>Delphi</span>
+          <span class="cat-brand-sub">Delphi Engine Oils</span>
+          <span class="cat-quote-pill">+ Add to Quote</span>
         </button>
 
         <button type="button" class="cat-tile" data-quote-item="Coolants (TVS)" data-cat="fluids">
@@ -353,31 +354,35 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="4" width="10" height="16" rx="2"></rect><line x1="10" y1="9" x2="14" y2="9"></line></svg>
           </span>
           <strong>Coolants</strong>
-          <span>TVS</span>
+          <span class="cat-brand-sub">TVS Coolants</span>
+          <span class="cat-quote-pill">+ Add to Quote</span>
         </button>
 
-        <button type="button" class="cat-tile" data-quote-item="Rubber Parts (MB Techno)" data-cat="rubber">
+        <button type="button" class="cat-tile" data-quote-item="Rubber Parts (Dagna)" data-cat="rubber">
           <span class="cat-icon-box">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 17L9 7h6l3 10H6z"></path><circle cx="12" cy="12" r="1.5"></circle></svg>
           </span>
           <strong>Rubber Parts</strong>
-          <span>MB Techno</span>
+          <span class="cat-brand-sub">Dagna Auto Parts</span>
+          <span class="cat-quote-pill">+ Add to Quote</span>
         </button>
 
-        <button type="button" class="cat-tile" data-quote-item="Engine Parts (MX Xtralife)" data-cat="electrical">
+        <button type="button" class="cat-tile" data-quote-item="Suspension Parts (MTX Mark Xtralife)" data-cat="suspension">
           <span class="cat-icon-box">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5h10v6a5 5 0 0 1-10 0V5z"></path><line x1="12" y1="16" x2="12" y2="21"></line><line x1="8" y1="21" x2="16" y2="21"></line></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21"></line><path d="M7 7h10M8 11h8M7 15h10"></path></svg>
           </span>
-          <strong>Engine Parts</strong>
-          <span>MX Xtralife</span>
+          <strong>Suspension Parts</strong>
+          <span class="cat-brand-sub">MTX Mark Xtralife</span>
+          <span class="cat-quote-pill">+ Add to Quote</span>
         </button>
 
-        <button type="button" class="cat-tile" data-quote-item="Brake Shoes (Sangsin &amp; Rotex)" data-cat="braking">
+        <button type="button" class="cat-tile" data-quote-item="Brake Shoes (Sangsin &amp; KONFI)" data-cat="braking">
           <span class="cat-icon-box">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5a7 7 0 0 0 0 14"></path><path d="M15 5a7 7 0 0 1 0 14"></path></svg>
           </span>
           <strong>Brake Shoes</strong>
-          <span>Sangsin &amp; Rotex</span>
+          <span class="cat-brand-sub">Sangsin &amp; KONFI</span>
+          <span class="cat-quote-pill">+ Add to Quote</span>
         </button>
       </div>
     </div>
@@ -418,6 +423,13 @@
           <button type="button" class="comp-pill" data-category="suspension">SUSPENSION &amp; RUBBER</button>
           <button type="button" class="comp-pill" data-category="fluids">OILS &amp; FLUIDS</button>
         </div>
+      </div>
+
+      <!-- Persistent Vehicle Context Pill -->
+      <div class="vehicle-context-pill hidden" id="vehicleContextPill">
+        <span class="vcp-text">Vehicle: <strong id="vcpValue"></strong></span>
+        <button type="button" class="vcp-action" id="vcpChangeBtn">Change</button>
+        <button type="button" class="vcp-clear" id="vcpClearBtn" aria-label="Clear vehicle">&times;</button>
       </div>
 
       <!-- Live Vehicle Parts Search Results (Hidden until Find Parts is used) -->
@@ -543,8 +555,8 @@
                 <input type="text" id="widgetNameInput" placeholder="Your name or garage name" required>
               </div>
               <div class="ef-field">
-                <label for="widgetPhoneInput">PHONE NUMBER</label>
-                <input type="tel" id="widgetPhoneInput" placeholder="e.g. 98765 43210" required>
+                <label for="widgetPhoneInput">PHONE NUMBER <span class="label-opt">(OPTIONAL)</span></label>
+                <input type="tel" id="widgetPhoneInput" placeholder="e.g. 98765 43210">
               </div>
             </div>
 
@@ -601,7 +613,7 @@
       <div class="testimonials-grid-3">
         <article class="testimonial-card">
           <div class="t-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <p class="t-quote">&ldquo;Whenever a customer car is up on the lift, we message the RC photo to Sai Rudra Motors. Their Sangsin brake pads and Ceekay clutch sets match the first time and reach our garage the same day.&rdquo;</p>
+          <p class="t-quote">&ldquo;Whenever a customer car is up on the lift, we message the RC photo to Sai Rudra Motors. Their Sangsin brake pads and JK Maini clutch sets match the first time and reach our garage the same day.&rdquo;</p>
           <div class="t-author">
             <strong>Vinayak Auto Care</strong>
             <span>Multi-Brand Service Workshop, Hubballi</span>
@@ -619,7 +631,7 @@
 
         <article class="testimonial-card">
           <div class="t-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <p class="t-quote">&ldquo;For our commercial Bolero and Tata Ace fleet, downtime costs money. SRM keeps Mavrod suspension, Delphi driveshafts, and MB rubber parts ready for immediate parcel dispatch.&rdquo;</p>
+          <p class="t-quote">&ldquo;For our commercial Bolero and Tata Ace fleet, downtime costs money. SRM keeps Mavrod suspension, Delphi driveshafts, and Dagna rubber parts ready for immediate parcel dispatch.&rdquo;</p>
           <div class="t-author">
             <strong>Kaveri Logistics &amp; Fleet</strong>
             <span>Commercial Fleet Operator, Davangere</span>
@@ -637,7 +649,7 @@
         <h2>Authorized Wholesale &amp; Retail Distributor for Genuine Automotive Spares</h2>
         <div class="about-cols-2">
           <p>
-            <strong>Sai Rudra Motors (SRM.)</strong> supplies genuine OEM-grade passenger car and commercial vehicle spare parts from our counter in <strong>Hubballi, Karnataka</strong>. We partner directly with trusted manufacturers including Sangsin Brakes, Autolek Filters, Rotex Brake Discs, MX Mark Xtralife, Ceekay Exedy Clutches, Mavrod Suspension, TVS Coolants, MB Techno Rubber, HL Mando, and Delphi.
+            <strong>Sai Rudra Motors (SRM.)</strong> supplies genuine OEM-grade passenger car and commercial vehicle spare parts from our counter in <strong>Hubballi, Karnataka</strong>. We partner directly with trusted manufacturers including Sangsin Brakes, Autolek Filters, KONFI Brake Discs, MTX Mark Xtralife, JK Maini, Mavrod Suspension, TVS Coolants, Dagna Auto Parts, HL Mando, and Delphi.
           </p>
           <p>
             Whether you are a workshop technician needing urgent brake pads or clutch sets, a fleet operator sourcing suspension and driveshafts, or a retail counter ordering bulk filters and lubricants, SRM delivers verified fitment, transparent GST billing, and daily parcel transport across Hubballi, Bangalore, Mysore, and major Karnataka routes.
@@ -726,7 +738,7 @@
           <li><a href="#brandsSection">Authorized Brands (<span class="brand-total-count">11</span>)</a></li>
           <li><a href="#quickInquiry">Check Stock &amp; Trade Counter</a></li>
           <li><a href="#aboutSrm">About Sai Rudra Motors</a></li>
-          <li><a href="/admin">Dealer Login</a></li>
+          <li><a href="/admin">Admin Login</a></li>
         </ul>
       </div>
 
@@ -763,7 +775,48 @@
     </div>
   </footer>
 
-  <!-- 15. Floating WhatsApp Button -->
+  <!-- Slide-Over Quote List Drawer -->
+  <div class="quote-drawer-overlay" id="quoteDrawerOverlay" aria-hidden="true">
+    <aside class="quote-drawer" id="quoteDrawer" role="dialog" aria-modal="true" aria-labelledby="quoteDrawerTitle">
+      <div class="qd-header">
+        <div>
+          <h3 id="quoteDrawerTitle">Your Quote List</h3>
+          <p class="qd-sub">Bundle items &amp; send to our WhatsApp counter</p>
+        </div>
+        <button type="button" class="qd-close-btn" id="closeQuoteDrawerBtn" aria-label="Close Quote List">&times;</button>
+      </div>
+      <div class="qd-body">
+        <div class="qd-vehicle-box">
+          <label for="drawerVehicleInput">VEHICLE &amp; YEAR (OPTIONAL)</label>
+          <input type="text" id="drawerVehicleInput" placeholder="e.g. Maruti Suzuki Swift 2019">
+        </div>
+        <div class="qd-items-head">
+          <span>SELECTED ITEMS</span>
+          <button type="button" class="sq-clear-btn hidden" id="drawerClearAllBtn">Clear all</button>
+        </div>
+        <div class="qd-empty" id="drawerEmpty">
+          No items added yet. Tap any category tile or &ldquo;+ Quote&rdquo; on a brand to add items here.
+        </div>
+        <div class="qd-items-list hidden" id="drawerItemsList"></div>
+      </div>
+      <div class="qd-footer">
+        <button type="button" class="btn-ef-wa" id="drawerSendWaBtn">Send Quote on WhatsApp</button>
+        <button type="button" class="btn-ef-copy" id="drawerCopyBtn">Copy List</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile Sticky Bottom Bar (< 768px) -->
+  <aside class="srm-mobile-dock hide-desktop" aria-label="Mobile Quick Actions">
+    <button type="button" class="dock-btn dock-quote" id="mobileQuoteBarBtn">
+      <span>Quote List (<span class="quote-list-count">0</span>)</span>
+    </button>
+    <button type="button" class="dock-btn dock-wa" data-contact-btn="header">
+      <span>WhatsApp / Send Photo</span>
+    </button>
+  </aside>
+
+  <!-- 15. Floating WhatsApp Button (Desktop) -->
   <button type="button" class="srm-floating-wa" data-contact-btn="header" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
     <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
       <path d="M12.004 0C5.373 0 .004 5.373.004 12c0 2.115.547 4.102 1.516 5.836L.004 24l6.324-1.488C7.994 23.46 9.946 24 12.004 24c6.627 0 11.996-5.373 11.996-12S18.631 0 12.004 0zm6.986 16.965c-.29.816-1.688 1.554-2.355 1.654-.602.09-1.365.128-2.203-.138-.508-.16-1.16-.375-1.993-.734-3.504-1.516-5.794-5.048-5.968-5.281-.174-.233-1.423-1.895-1.423-3.614 0-1.719.897-2.564 1.216-2.912.319-.348.696-.435.928-.435.232 0 .464.002.667.013.213.012.5.081.782.76.29.7.986 2.406 1.073 2.58.087.174.145.377.029.609-.116.232-.174.377-.348.58-.174.203-.367.454-.522.61-.174.174-.356.363-.153.712.203.348.904 1.493 1.939 2.416 1.332 1.188 2.455 1.556 2.803 1.73.348.174.551.145.754-.087.203-.232.87-1.015 1.102-1.363.232-.348.464-.29.783-.174.319.116 2.03.957 2.378 1.131.348.174.58.261.667.406.087.145.087.841-.203 1.657z" />
@@ -772,7 +825,7 @@
 
   <div class="toast toast-success hidden" id="toast"></div>
 
-  <script src="/js/app.js?v=6.5"></script>
+  <script src="/js/app.js?v=7.0"></script>
 </body>
 
 </html>

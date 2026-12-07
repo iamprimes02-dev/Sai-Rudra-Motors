@@ -7,8 +7,8 @@
   <title>Parts Catalogue - Sai Rudra Motors</title>
   <meta name="description"
     content="Browse genuine OEM/OES automotive spare parts catalogue and check immediate stock and wholesale availability on WhatsApp.">
-  <link rel="stylesheet" href="/css/styles.css?v=6.3">
-  <script src="/js/theme.js?v=6.3"></script>
+  <link rel="stylesheet" href="/css/styles.css?v=7.0">
+  <script src="/js/theme.js?v=7.0"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -25,12 +25,12 @@
         var brands = {
           '1': { id: 1, name: 'Sangsin Brakes', logo: '01_sangsin_brakes.png', desc: 'Brake pads, brake shoes, and commercial brake linings.', cat: 'Brakes' },
           '2': { id: 2, name: 'Autolek Filters', logo: '02_autolek_filters.png', desc: 'Engine oil, air, AC cabin, and fuel filters.', cat: 'Filters' },
-          '3': { id: 3, name: 'Rotex Brake Discs', logo: '03_rotex_brake_discs.png', desc: 'Solid and ventilated brake discs and rotors.', cat: 'Brakes' },
-          '4': { id: 4, name: 'MX Mark Xtralife', logo: '04_mx_mark_xtralife.png', desc: 'Electrical, ignition, and mechanical replacement parts.', cat: 'Auto Spares' },
-          '5': { id: 5, name: 'Ceekay Exedy Clutches', logo: '05_ceekay_exedy_clutches.png', desc: 'Clutch plates, cover assemblies, and release bearings.', cat: 'Clutch & Transmission' },
-          '6': { id: 6, name: 'Mavrod Suspension', logo: '06_mavrod_suspension.png', desc: 'Shock absorbers, strut assemblies, and suspension kits.', cat: 'Suspension' },
-          '7': { id: 7, name: 'TVS Coolants', logo: '07_tvs_coolants.png', desc: 'Engine radiator coolants and anti-freeze fluids.', cat: 'Oils & Coolants' },
-          '8': { id: 8, name: 'MB Techno Rubber', logo: '08_mb_techno_rubber.png', desc: 'Suspension bushes, engine mounts, bellows, and steering boots.', cat: 'Rubber Parts' },
+          '3': { id: 3, name: 'KONFI Brake Discs', logo: '03_rotex_brake_discs.png', desc: 'Solid and ventilated brake discs and rotors.', cat: 'Brakes' },
+          '4': { id: 4, name: 'MTX Mark Xtralife', logo: '04_mx_mark_xtralife.png', desc: 'Shock absorbers, strut assemblies, and suspension kits.', cat: 'Suspension & Steering' },
+          '48': { id: 48, name: 'JK Maini', logo: '05_ceekay_exedy_clutches.png', desc: 'Clutch plates, cover assemblies, and release bearings.', cat: 'Clutch & Transmission' },
+          '6': { id: 6, name: 'Mavrod Suspension', logo: '06_mavrod_suspension.png', desc: 'Shock absorbers, strut assemblies, and suspension kits.', cat: 'Suspension & Steering' },
+          '7': { id: 7, name: 'TVS Coolants', logo: '07_tvs_coolants.png', desc: 'Engine radiator coolants and anti-freeze fluids.', cat: 'Fluids & Lubricants' },
+          '8': { id: 8, name: 'Dagna Auto Parts', logo: '08_mb_techno_rubber.png', desc: 'Suspension bushes, engine mounts, bellows, and steering boots.', cat: 'Rubber Parts' },
           '9': { id: 9, name: 'HL Mando', logo: '09_hl_mando_suspension_brakes.png', desc: 'Steering racks, columns, shock absorbers, and brake calipers.', cat: 'Steering & Suspension' },
           '10': { id: 10, name: 'Delphi Engine Oils', logo: '10_delphi_engine_oils.png', desc: 'Synthetic and semi-synthetic engine oils for petrol and diesel vehicles.', cat: 'Oils & Coolants' },
           '11': { id: 11, name: 'Delphi Driveshafts', logo: '11_delphi_driveshafts.png', desc: 'Complete CV axles, CV joints, and axle boots.', cat: 'Drivetrain & Axles' }
@@ -60,6 +60,8 @@
         </span>
       </div>
       <div class="srm-utility-right">
+        <span class="ist-status-pill" id="istCounterStatus"><span class="live-dot-green"></span> Counter Hours: Mon&ndash;Sat 9 AM&ndash;8 PM</span>
+        <span class="utility-sep hide-mobile">|</span>
         <a href="#" class="utility-link phone-link" aria-label="Phone Number">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
             <path
@@ -67,7 +69,6 @@
           </svg>
           <strong class="phone-display-val">Contact Counter</strong>
         </a>
-        <a href="/admin" class="utility-link portal-link">Dealer Login</a>
       </div>
     </div>
   </aside>
@@ -93,6 +94,15 @@
       </div>
 
       <div class="srm-nav-actions">
+        <button type="button" class="quote-list-btn" id="headerQuoteListBtn" aria-label="Open Quote List">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="hide-mobile">Quote List</span>
+          <span class="quote-badge quote-list-count" id="quoteListCount">0</span>
+        </button>
         <button class="srm-wa-btn" data-contact-btn="header" aria-label="Instant WhatsApp Enquiry">
           <svg class="wa-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
             <path
@@ -179,7 +189,7 @@
   </section>
 
   <!-- Sticky Cascading Filter Bar: Company -> Model -> Part Search -->
-  <section class="catalogue-filter-bar">
+  <section class="catalogue-filter-bar" id="catalogueFilterBar">
     <div class="srm-shell filter-bar-container">
       <div class="filter-field filter-select-wrap">
         <select id="companyFilter" class="corporate-select" aria-label="Filter by vehicle company">
@@ -210,6 +220,11 @@
   <!-- Main Parts Catalogue -->
   <main class="catalogue-main">
     <div class="srm-shell">
+      <!-- Persistent Vehicle Context Pill -->
+      <div class="vehicle-context-pill hidden" id="vehicleContextPill" style="margin-bottom:16px;">
+        <span class="vcp-text">Vehicle: <strong id="vcpValue"></strong></span>
+        <button type="button" class="vcp-clear" id="vcpClearBtn" aria-label="Clear vehicle">&times;</button>
+      </div>
       <div class="part-grid" id="partGrid">
         <!-- Initial Instant Skeleton Loaders (Clean perceived performance) -->
         <div class="part-card-skeleton">
@@ -289,7 +304,7 @@
           <li><a href="/#brandsSection">Authorized Brands</a></li>
           <li><a href="/#quickInquiry">Check Stock &amp; Trade Counter</a></li>
           <li><a href="/#aboutSrm">About Sai Rudra Motors</a></li>
-          <li><a href="/admin">Dealer Login</a></li>
+          <li><a href="/admin">Admin Login</a></li>
         </ul>
       </div>
 
@@ -326,21 +341,44 @@
     </div>
   </footer>
 
-  <!-- Mobile Sticky Fast-Action Bar -->
-  <aside class="srm-mobile-dock hide-desktop" aria-label="Mobile Fast Actions">
-    <a href="#" class="dock-btn dock-phone">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-        <path
-          d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
-      </svg>
-      <span>Call Depot</span>
-    </a>
-    <button class="dock-btn dock-wa" data-contact-btn="header">
-      <svg class="wa-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-        <path
-          d="M12.004 0C5.373 0 .004 5.373.004 12c0 2.115.547 4.102 1.516 5.836L.004 24l6.324-1.488C7.994 23.46 9.946 24 12.004 24c6.627 0 11.996-5.373 11.996-12S18.631 0 12.004 0zm6.986 16.965c-.29.816-1.688 1.554-2.355 1.654-.602.09-1.365.128-2.203-.138-.508-.16-1.16-.375-1.993-.734-3.504-1.516-5.794-5.048-5.968-5.281-.174-.233-1.423-1.895-1.423-3.614 0-1.719.897-2.564 1.216-2.912.319-.348.696-.435.928-.435.232 0 .464.002.667.013.213.012.5.081.782.76.29.7.986 2.406 1.073 2.58.087.174.145.377.029.609-.116.232-.174.377-.348.58-.174.203-.367.454-.522.61-.174.174-.356.363-.153.712.203.348.904 1.493 1.939 2.416 1.332 1.188 2.455 1.556 2.803 1.73.348.174.551.145.754-.087.203-.232.87-1.015 1.102-1.363.232-.348.464-.29.783-.174.319.116 2.03.957 2.378 1.131.348.174.58.261.667.406.087.145.087.841-.203 1.657z" />
-      </svg>
-      <span>WhatsApp Us</span>
+  <!-- Slide-Over Quote List Drawer -->
+  <div class="quote-drawer-overlay" id="quoteDrawerOverlay" aria-hidden="true">
+    <aside class="quote-drawer" id="quoteDrawer" role="dialog" aria-modal="true" aria-labelledby="quoteDrawerTitle">
+      <div class="qd-header">
+        <div>
+          <h3 id="quoteDrawerTitle">Your Quote List</h3>
+          <p class="qd-sub">Bundle items &amp; send to our WhatsApp counter</p>
+        </div>
+        <button type="button" class="qd-close-btn" id="closeQuoteDrawerBtn" aria-label="Close Quote List">&times;</button>
+      </div>
+      <div class="qd-body">
+        <div class="qd-vehicle-box">
+          <label for="drawerVehicleInput">VEHICLE &amp; YEAR (OPTIONAL)</label>
+          <input type="text" id="drawerVehicleInput" placeholder="e.g. Maruti Suzuki Swift 2019">
+        </div>
+        <div class="qd-items-head">
+          <span>SELECTED ITEMS</span>
+          <button type="button" class="sq-clear-btn hidden" id="drawerClearAllBtn">Clear all</button>
+        </div>
+        <div class="qd-empty" id="drawerEmpty">
+          No items added yet. Browse categories on the home page or add items to bundle your quote.
+        </div>
+        <div class="qd-items-list hidden" id="drawerItemsList"></div>
+      </div>
+      <div class="qd-footer">
+        <button type="button" class="btn-ef-wa" id="drawerSendWaBtn">Send Quote on WhatsApp</button>
+        <button type="button" class="btn-ef-copy" id="drawerCopyBtn">Copy List</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile Sticky Bottom Bar (< 768px) -->
+  <aside class="srm-mobile-dock hide-desktop" aria-label="Mobile Quick Actions">
+    <button type="button" class="dock-btn dock-quote" id="mobileQuoteBarBtn">
+      <span>Quote List (<span class="quote-list-count">0</span>)</span>
+    </button>
+    <button type="button" class="dock-btn dock-wa" data-contact-btn="header">
+      <span>WhatsApp / Send Photo</span>
     </button>
   </aside>
 
@@ -359,8 +397,8 @@
 
   <div class="toast toast-success hidden" id="toast"></div>
 
-  <script src="/js/app.js?v=6.3"></script>
-  <script src="/js/supplier.js?v=6.3"></script>
+  <script src="/js/app.js?v=7.0"></script>
+  <script src="/js/supplier.js?v=7.0"></script>
 </body>
 
 </html>

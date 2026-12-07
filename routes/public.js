@@ -224,8 +224,9 @@ router.post('/inquiries', async (req, res) => {
   if (!name || typeof name !== 'string' || name.trim().length < 2) {
     return res.status(400).json({ error: 'Name is required (at least 2 characters).' });
   }
-  if (!phone || typeof phone !== 'string' || phone.trim().length < 8) {
-    return res.status(400).json({ error: 'Valid phone number is required.' });
+  const cleanPhone = phone && typeof phone === 'string' ? phone.trim() : '';
+  if (cleanPhone && cleanPhone.length < 8) {
+    return res.status(400).json({ error: 'Valid phone number is required (at least 8 digits).' });
   }
   if (!brand || typeof brand !== 'string' || !brand.trim()) {
     return res.status(400).json({ error: 'Brand is required.' });
@@ -236,7 +237,7 @@ router.post('/inquiries', async (req, res) => {
 
   const inquiry = await stmt.createInquiry({
     name: name.trim().slice(0, 100),
-    phone: phone.trim().slice(0, 25),
+    phone: (cleanPhone || 'Via WhatsApp').slice(0, 25),
     enquiryType: (enquiryType && String(enquiryType).trim().slice(0, 50)) || 'Retail Enquiry',
     brand: brand.trim().slice(0, 80),
     vehicle: vehicle.trim().slice(0, 120),
