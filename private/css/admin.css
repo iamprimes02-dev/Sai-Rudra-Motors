@@ -121,7 +121,8 @@ h1, h2, h3, h4, h5, h6 {
 .topbar-brand-section {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
+  flex-shrink: 0;
 }
 
 .srm-brand-logo {
@@ -129,6 +130,8 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .admin-srm-wordmark {
@@ -182,17 +185,18 @@ h1, h2, h3, h4, h5, h6 {
 
 .admin-nav {
   display: flex;
-  gap: var(--spacing-8);
+  gap: 6px;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .admin-nav a,
 .admin-nav button {
   color: #D1D5DB;
   text-decoration: none;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  padding: 8px 14px;
+  padding: 8px 13px;
   border-radius: 10px;
   background: transparent;
   border: 1px solid transparent;
@@ -201,7 +205,9 @@ h1, h2, h3, h4, h5, h6 {
   transition: all 0.18s ease;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .admin-nav a *,
@@ -224,7 +230,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 9999px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1240px) {
   .admin-live-badge {
     display: none;
   }
@@ -472,13 +478,15 @@ html[data-theme="dark"] .theme-icon-moon {
 }
 
 .stat-val {
-  font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-family: var(--font-stack);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.55rem;
   font-weight: 800;
   color: var(--color-text);
   display: block;
   margin-top: 2px;
   letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .stat-card.stat-whatsapp {
@@ -486,11 +494,11 @@ html[data-theme="dark"] .theme-icon-moon {
 }
 
 .stat-card.stat-whatsapp .stat-val {
-  font-size: 0.78rem !important;
+  font-size: 0.92rem !important;
   font-weight: 700;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 /* ==========================================================================
@@ -2024,11 +2032,11 @@ html[data-theme="dark"] .orb-indigo {
 }
 
 /* ==========================================================================
-   Admin Mobile Optimization Engine (< 768px & < 480px)
+   Admin Tablet / Split-Screen & Mobile Optimization (< 1040px & < 768px)
    ========================================================================== */
-@media (max-width: 768px) {
+@media (max-width: 1040px) {
   .admin-topbar {
-    padding: 10px 16px;
+    padding: 12px 18px;
     height: auto;
     min-height: 60px;
     flex-direction: column;
@@ -2036,7 +2044,7 @@ html[data-theme="dark"] .orb-indigo {
     gap: 10px;
   }
 
-  .admin-topbar .srm-brand-logo {
+  .topbar-brand-section {
     justify-content: space-between;
   }
 
@@ -2045,7 +2053,7 @@ html[data-theme="dark"] .orb-indigo {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding-bottom: 4px;
+    padding-bottom: 2px;
     gap: 6px;
     display: flex;
   }
@@ -2056,10 +2064,16 @@ html[data-theme="dark"] .orb-indigo {
 
   .admin-nav a,
   .admin-nav button {
-    padding: 6px 12px;
-    font-size: 0.80rem;
+    padding: 7px 12px;
+    font-size: 0.82rem;
     white-space: nowrap;
     flex-shrink: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-topbar {
+    padding: 10px 16px;
   }
 
   .admin-container {
