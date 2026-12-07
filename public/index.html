@@ -7,7 +7,7 @@
   <title>SRM. — Sai Rudra Motors | Genuine Car &amp; Commercial Spares</title>
   <meta name="description"
     content="Authorized wholesale and retail distributors for genuine automotive spare parts across Karnataka. Supplying workshops, mechanics, fleet owners, and spare parts shops with ready stock, genuine GST billing, and daily transport dispatch.">
-  <link rel="stylesheet" href="/css/styles.css?v=6.2">
+  <link rel="stylesheet" href="/css/styles.css?v=6.4">
   <script src="/js/theme.js?v=6.0"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -420,6 +420,18 @@
         </div>
       </div>
 
+      <!-- Live Vehicle Parts Search Results (Hidden until Find Parts is used) -->
+      <div class="vehicle-parts-results hidden" id="vehiclePartsResults">
+        <div class="vp-header">
+          <div>
+            <span class="eyebrow-red">LIVE CATALOGUE MATCHES</span>
+            <h3 id="vpTitle">Matching Parts</h3>
+          </div>
+          <button type="button" class="btn-ef-copy" id="clearVehicleResultsBtn">Clear Vehicle Filter</button>
+        </div>
+        <div class="vp-grid" id="vpGrid"></div>
+      </div>
+
       <!-- Brand Cards Grid -->
       <div class="srm-brand-grid" id="supplierGrid">
         <!-- Injected dynamically by app.js -->
@@ -760,7 +772,7 @@
 
   <div class="toast toast-success hidden" id="toast"></div>
 
-  <script src="/js/app.js?v=6.0"></script>
+  <script src="/js/app.js?v=6.4"></script>
 </body>
 
 </html>

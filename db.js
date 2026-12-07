@@ -461,6 +461,19 @@ const stmt = {
   },
 
   // --- Parts ---
+  async listAllParts() {
+    try {
+      const { data, error } = await supabase
+        .from('parts')
+        .select('id, supplier_id, name, image_key, vehicles');
+      if (!error && data) {
+        return data;
+      }
+      return _inMemoryParts;
+    } catch {
+      return _inMemoryParts;
+    }
+  },
   async listPartsBySupplier(supplierId, vehicle) {
     let parts = [];
     try {

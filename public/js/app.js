@@ -329,6 +329,8 @@ function initHomePage() {
 
   let brandList = OFFICIAL_DISTRIBUTORS;
   let activeCategory = 'all';
+  let activeVehicleSupplierIds = null;
+  let liveMakesMap = null;
   const quoteItems = [];
 
   const VEHICLE_MODELS = {
@@ -504,6 +506,10 @@ function initHomePage() {
         }
       }
 
+      if (activeVehicleSupplierIds && !activeVehicleSupplierIds.has(Number(b.id))) {
+        return false;
+      }
+
       if (query) {
         const nameMatch = b.name.toLowerCase().includes(query);
         const descMatch = (b.description || '').toLowerCase().includes(query);
@@ -519,7 +525,14 @@ function initHomePage() {
 
   async function loadBrands() {
     try {
-      const data = await fetchJson('/api/suppliers');
+      const [data, vehData] = await Promise.all([
+        fetchJson('/api/suppliers'),
+        fetchJson('/api/vehicles/index').catch(() => null),
+      ]);
+      if (vehData && vehData.makes && Object.keys(vehData.makes).length > 0) {
+        liveMakesMap = vehData.makes;
+        populateMakeDropdown(liveMakesMap);
+      }
       if (Array.isArray(data) && data.length > 0) {
         brandList = data.map((item) => {
           const match = OFFICIAL_DISTRIBUTORS.find(d =>
@@ -580,6 +593,7 @@ function initHomePage() {
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
+      clearVehicleFilter();
       setActiveCategory('all', false);
     });
   }
@@ -602,18 +616,53 @@ function initHomePage() {
     });
   });
 
+  function populateMakeDropdown(makesObj) {
+    const sel = document.getElementById('vsMake');
+    if (!sel || !makesObj) return;
+    const keys = Object.keys(makesObj).sort((a, b) => a.localeCompare(b));
+    if (keys.length === 0) return;
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">Select Make (e.g. Maruti)</option>';
+    keys.forEach((m) => {
+      const opt = document.createElement('option');
+      opt.value = m;
+      opt.textContent = m;
+      sel.appendChild(opt);
+    });
+    if (prev && keys.includes(prev)) sel.value = prev;
+  }
+
   // Vehicle Search Card
   const vsMake = document.getElementById('vsMake');
   const vsModel = document.getElementById('vsModel');
   const vsCategory = document.getElementById('vsCategory');
   const vsForm = document.getElementById('vehicleSearchForm');
+  const vpBox = document.getElementById('vehiclePartsResults');
+  const vpTitle = document.getElementById('vpTitle');
+  const vpGrid = document.getElementById('vpGrid');
+  const clearVpBtn = document.getElementById('clearVehicleResultsBtn');
+
+  function clearVehicleFilter() {
+    activeVehicleSupplierIds = null;
+    if (vpBox) vpBox.classList.add('hidden');
+    if (vpGrid) vpGrid.innerHTML = '';
+    if (vsMake) vsMake.value = '';
+    if (vsModel) {
+      vsModel.innerHTML = '<option value="">Select Make First</option>';
+    }
+    applyFilters();
+  }
+
+  if (clearVpBtn) {
+    clearVpBtn.addEventListener('click', clearVehicleFilter);
+  }
 
   if (vsMake && vsModel) {
     vsMake.addEventListener('change', () => {
       const make = vsMake.value;
-      const models = VEHICLE_MODELS[make] || [];
+      const models = (liveMakesMap && liveMakesMap[make]) || VEHICLE_MODELS[make] || [];
       vsModel.innerHTML = make
-        ? '<option value="">All ' + escapeHtml(make) + ' Models</option>'
+        ? '<option value="">All ' + escapeHtml(make) + ' Models (' + models.length + ')</option>'
         : '<option value="">Select Make First</option>';
       models.forEach((m) => {
         const opt = document.createElement('option');
@@ -625,7 +674,7 @@ function initHomePage() {
   }
 
   if (vsForm) {
-    vsForm.addEventListener('submit', (e) => {
+    vsForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const make = vsMake ? vsMake.value : '';
       const model = vsModel ? vsModel.value : '';
@@ -637,9 +686,85 @@ function initHomePage() {
         vInput.value = vehicleStr;
       }
 
+      if (make) {
+        try {
+          const qs = new URLSearchParams({ make, model }).toString();
+          const res = await fetchJson(`/api/parts/search?${qs}`);
+          const rawParts = Array.isArray(res && res.parts) ? res.parts : [];
+
+          // Also filter matched parts by selected Part Category if not 'all'
+          const matchedParts = cat === 'all'
+            ? rawParts
+            : rawParts.filter((p) => {
+                const brandObj = brandList.find((b) => Number(b.id) === Number(p.supplier_id));
+                if (!brandObj) return false;
+                const bCat = (brandObj.category || '').toLowerCase();
+                const bLabel = (brandObj.categoryLabel || '').toLowerCase();
+                const matchSusp = cat === 'suspension' && (bCat.includes('suspension') || bCat.includes('rubber'));
+                const matchFilt = cat === 'filtration' && (bCat.includes('filtration') || bCat.includes('electrical'));
+                return matchSusp || matchFilt || bCat.includes(cat) || bLabel.includes(cat);
+              });
+
+          if (vpBox && vpGrid && vpTitle) {
+            if (matchedParts.length > 0) {
+              const matchedSupplierIds = new Set(matchedParts.map((p) => Number(p.supplier_id)));
+              activeVehicleSupplierIds = matchedSupplierIds;
+
+              vpTitle.textContent = `${matchedParts.length} ${matchedParts.length === 1 ? 'Part' : 'Parts'} Found for ${vehicleStr}`;
+              vpGrid.innerHTML = '';
+
+              matchedParts.slice(0, 24).forEach((p) => {
+                const brandObj = brandList.find((b) => Number(b.id) === Number(p.supplier_id));
+                const bName = brandObj ? brandObj.name : 'Authorized Brand';
+                const pName = p.name || `Part #${p.id}`;
+                const card = document.createElement('article');
+                card.className = 'vp-card';
+                card.innerHTML = `
+                  <div class="vp-card-top">
+                    <span class="vp-brand-pill">${escapeHtml(bName)}</span>
+                    <a href="/supplier/${p.supplier_id}" class="vp-cat-link">View Brand &rarr;</a>
+                  </div>
+                  <h4 class="vp-part-name">${escapeHtml(pName)}</h4>
+                  <div class="vp-vehicles">${p.vehicles.slice(0, 3).map((v) => `<span class="vehicle-chip">${escapeHtml(v)}</span>`).join('')}</div>
+                `;
+                const waBtn = makePartContactBtn(p.id, bName, pName, p.vehicles);
+                card.appendChild(waBtn);
+                vpGrid.appendChild(card);
+              });
+            } else {
+              activeVehicleSupplierIds = new Set();
+              vpTitle.textContent = `No Parts Found for ${vehicleStr}`;
+              vpGrid.innerHTML = `
+                <div class="vp-empty-msg" style="grid-column:1/-1;background:#FFFFFF;border:1px dashed #D1D5DB;border-radius:12px;padding:24px;text-align:center;">
+                  <p style="font-size:0.95rem;font-weight:700;color:#111827;margin-bottom:6px;">No parts found in the online catalogue for ${escapeHtml(vehicleStr)}.</p>
+                  <p style="font-size:0.84rem;color:#6B7280;margin-bottom:14px;">We may still have stock at our Hubballi counter. Message us on WhatsApp to check immediately.</p>
+                  <button type="button" class="srm-wa-btn" id="vpNotFoundWaBtn" style="margin:0 auto;">Check Stock on WhatsApp</button>
+                </div>
+              `;
+              const nfBtn = vpGrid.querySelector('#vpNotFoundWaBtn');
+              if (nfBtn) {
+                nfBtn.onclick = () => {
+                  const msg = `Hello Sai Rudra Motors,\nI am looking for parts for ${vehicleStr}.\nPlease let me know availability and rates.`;
+                  const num = window.whatsappNumber || whatsappNumber || '';
+                  const link = buildContactLink(num, msg);
+                  if (link) window.open(link, '_blank', 'noopener,noreferrer');
+                };
+              }
+            }
+            vpBox.classList.remove('hidden');
+          }
+        } catch (err) {
+          activeVehicleSupplierIds = null;
+          if (vpBox) vpBox.classList.add('hidden');
+        }
+      } else {
+        activeVehicleSupplierIds = null;
+        if (vpBox) vpBox.classList.add('hidden');
+      }
+
       setActiveCategory(cat, true);
       if (vehicleStr) {
-        showToast(`Showing matching brands for ${vehicleStr}`);
+        showToast(`Showing matching results for ${vehicleStr}`);
       }
     });
   }

@@ -98,6 +98,126 @@ router.get('/suppliers/:id/parts', async (req, res) => {
   res.json({ supplier, vehicles, parts: partsWithUrl });
 });
 
+const KNOWN_VEHICLE_MAKES = [
+  'MARUTI SUZUKI',
+  'MAHINDRA & MAHINDRA',
+  'ASHOK LEYLAND',
+  'CITROEN (PS)',
+  'HYUNDAI',
+  'MAHINDRA',
+  'TOYOTA',
+  'HONDA',
+  'TATA',
+  'KIA',
+  'NISSAN',
+  'RENAULT',
+  'DATSUN',
+  'CHEVROLET',
+  'FORD',
+  'JEEP',
+  'ISUZU',
+  'MITSUBISHI',
+  'SKODA',
+  'VOLKSWAGEN',
+  'VW',
+  'FORCE',
+  'MG',
+  'BMW',
+  'AUDI',
+  'EICHER',
+];
+
+function parseVehicleMakeModel(vehicleStr) {
+  const clean = String(vehicleStr || '').trim();
+  if (!clean) return { company: '', model: '' };
+  const upper = clean.toUpperCase();
+  for (const make of KNOWN_VEHICLE_MAKES) {
+    if (upper === make || upper.startsWith(make + ' ')) {
+      const rest = clean.slice(make.length).trim();
+      return { company: make, model: rest || clean };
+    }
+  }
+  const spaceIdx = clean.indexOf(' ');
+  if (spaceIdx > 0) {
+    return {
+      company: clean.slice(0, spaceIdx).toUpperCase(),
+      model: clean.slice(spaceIdx + 1).trim(),
+    };
+  }
+  return { company: upper, model: clean };
+}
+
+function parsePartVehicles(raw) {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+// GET /api/vehicles/index - live distinct makes & models extracted from parts table
+router.get('/vehicles/index', async (req, res) => {
+  res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+  const allParts = await stmt.listAllParts();
+  const makeModelsMap = {};
+
+  for (const p of allParts) {
+    const vehicles = parsePartVehicles(p.vehicles);
+    for (const v of vehicles) {
+      const { company, model } = parseVehicleMakeModel(v);
+      if (!company) continue;
+      if (!makeModelsMap[company]) makeModelsMap[company] = new Set();
+      if (model) makeModelsMap[company].add(model);
+    }
+  }
+
+  const makes = {};
+  Object.keys(makeModelsMap)
+    .sort((a, b) => a.localeCompare(b))
+    .forEach((m) => {
+      makes[m] = Array.from(makeModelsMap[m]).sort((a, b) => a.localeCompare(b));
+    });
+
+  res.json({ makes });
+});
+
+// GET /api/parts/search?make=&model= - live parts matching vehicle make/model
+router.get('/parts/search', async (req, res) => {
+  res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+  const make = String(req.query.make || '').trim().toUpperCase();
+  const model = String(req.query.model || '').trim().toLowerCase();
+
+  const allParts = await stmt.listAllParts();
+  const matched = [];
+
+  for (const p of allParts) {
+    const vehicles = parsePartVehicles(p.vehicles);
+    const isMatch = vehicles.some((v) => {
+      const parsed = parseVehicleMakeModel(v);
+      if (make && parsed.company !== make) return false;
+      if (model && parsed.model.toLowerCase() !== model) return false;
+      return true;
+    });
+
+    if (isMatch) {
+      matched.push({
+        id: p.id,
+        supplier_id: p.supplier_id,
+        name: p.name,
+        vehicles,
+        imageUrl: getImageUrl(p.image_key),
+      });
+    }
+  }
+
+  res.json({ parts: matched });
+});
+
 // POST /api/inquiries - Record customer stock check enquiry
 router.post('/inquiries', async (req, res) => {
   const { name, phone, enquiryType, brand, vehicle, part } = req.body || {};
