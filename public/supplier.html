@@ -7,8 +7,8 @@
   <title>Parts Catalogue - Sai Rudra Motors</title>
   <meta name="description"
     content="Browse genuine OEM/OES automotive spare parts catalogue and check immediate stock and wholesale availability on WhatsApp.">
-  <link rel="stylesheet" href="/css/styles.css?v=6.0">
-  <script src="/js/theme.js?v=6.0"></script>
+  <link rel="stylesheet" href="/css/styles.css?v=6.3">
+  <script src="/js/theme.js?v=6.3"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -93,25 +93,6 @@
       </div>
 
       <div class="srm-nav-actions">
-        <!-- Apple Theme Toggle Button (Light / Dark) -->
-        <button class="srm-theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Theme" title="Toggle Theme">
-          <svg class="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-            stroke-width="2">
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-          </svg>
-          <svg class="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-            stroke-width="2">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
         <button class="srm-wa-btn" data-contact-btn="header" aria-label="Instant WhatsApp Enquiry">
           <svg class="wa-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
             <path
@@ -195,31 +176,30 @@
         }
       })();
     </script>
-    <div class="srm-curve-divider curve-supplier" aria-hidden="true">
-      <svg viewBox="0 0 1440 36" fill="none" preserveAspectRatio="none">
-        <path d="M0,0 C380,24 760,30 1120,12 C1260,4 1360,14 1440,20 L1440,36 L0,36 Z" class="curve-wave-fill-2"></path>
-      </svg>
-    </div>
   </section>
 
-  <!-- Sticky Filter Bar -->
+  <!-- Sticky Cascading Filter Bar: Company -> Model -> Part Search -->
   <section class="catalogue-filter-bar">
     <div class="srm-shell filter-bar-container">
+      <div class="filter-field filter-select-wrap">
+        <select id="companyFilter" class="corporate-select" aria-label="Filter by vehicle company">
+          <option value="">1. All Vehicle Companies</option>
+        </select>
+      </div>
+      <div class="filter-field filter-select-wrap">
+        <select id="vehicleFilter" class="corporate-select" aria-label="Filter by vehicle model" disabled>
+          <option value="">2. Select Company First</option>
+        </select>
+      </div>
       <div class="filter-field filter-search">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" id="partSearch" placeholder="Filter parts by name, reference #, or vehicle..."
+        <input type="text" id="partSearch" placeholder="3. Search part # or type (e.g. SP1172, FRT/PAD)..."
           aria-label="Search parts">
-        <span class="search-key-badge hide-mobile" title="Press / to search">/</span>
         <button type="button" id="clearPartSearchBtn" class="srm-clear-btn" style="display:none;"
           aria-label="Clear filter input">&times;</button>
-      </div>
-      <div class="filter-field filter-select-wrap">
-        <select id="vehicleFilter" class="corporate-select" aria-label="Filter by compatible vehicle">
-          <option value="">All compatible vehicles</option>
-        </select>
       </div>
       <div class="filter-results-count" id="filterCount">
         Showing <span id="shownCount" class="count-num">0</span> of <span id="totalCount">0</span> parts
@@ -379,8 +359,8 @@
 
   <div class="toast toast-success hidden" id="toast"></div>
 
-  <script src="/js/app.js?v=6.2"></script>
-  <script src="/js/supplier.js?v=6.2"></script>
+  <script src="/js/app.js?v=6.3"></script>
+  <script src="/js/supplier.js?v=6.3"></script>
 </body>
 
 </html>

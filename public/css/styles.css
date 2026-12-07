@@ -2100,7 +2100,8 @@ textarea {
   border-radius: 10px;
   padding: 0 12px;
   flex: 1;
-  max-width: 440px;
+  min-width: 220px;
+  max-width: 360px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2111,7 +2112,7 @@ textarea {
   border: none;
   background: transparent;
   padding: 10px 4px;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   outline: none;
 }
 
@@ -2119,9 +2120,19 @@ textarea {
   padding: 10px 14px;
   border: 1px solid #D1D5DB;
   border-radius: 10px;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #111827;
   background: #FFFFFF;
-  min-width: 240px;
+  min-width: 210px;
+  max-width: 260px;
+  cursor: pointer;
+}
+
+.corporate-select:disabled {
+  background: #F3F4F6;
+  color: #9CA3AF;
+  cursor: not-allowed;
 }
 
 .filter-results-count {
@@ -2168,6 +2179,16 @@ textarea {
   flex-direction: column;
   overflow: hidden;
   transition: transform 0.16s, box-shadow 0.16s;
+}
+
+.part-compact-accent {
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, #C81018 0%, #111827 100%);
+}
+
+.part-card-compact .part-body {
+  padding-top: 18px;
 }
 
 .part-card:hover {

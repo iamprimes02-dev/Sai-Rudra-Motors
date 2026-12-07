@@ -12,6 +12,7 @@
   const supplierId = querySupplierId || (lastToken && !lastToken.endsWith('.html') && lastToken !== 'supplier' ? lastToken : '1');
 
   const partGrid = document.getElementById('partGrid');
+  const companyFilter = document.getElementById('companyFilter');
   const vehicleFilter = document.getElementById('vehicleFilter');
   const partSearch = document.getElementById('partSearch');
   const clearPartSearchBtn = document.getElementById('clearPartSearchBtn');
@@ -99,14 +100,8 @@
           : 'Genuine Company Stock';
       }
 
-      // Collect distinct vehicles for filter dropdown
-      const distinctVehicles = new Set();
-      allParts.forEach(p => {
-        p.vehicles.forEach(v => {
-          if (v && v.trim()) distinctVehicles.add(v.trim());
-        });
-      });
-      populateVehicleFilter(Array.from(distinctVehicles).sort());
+      // Build cascading Company -> Model index from part vehicles
+      buildCompanyModelFilters(allParts);
 
       applyFilters();
     } catch (err) {
@@ -118,21 +113,108 @@
     }
   }
 
-  function populateVehicleFilter(vehicles) {
+  const KNOWN_MAKES = [
+    'MARUTI SUZUKI',
+    'MAHINDRA & MAHINDRA',
+    'ASHOK LEYLAND',
+    'CITROEN (PS)',
+    'HYUNDAI',
+    'MAHINDRA',
+    'TOYOTA',
+    'HONDA',
+    'TATA',
+    'KIA',
+    'NISSAN',
+    'RENAULT',
+    'DATSUN',
+    'CHEVROLET',
+    'FORD',
+    'JEEP',
+    'ISUZU',
+    'MITSUBISHI',
+    'SKODA',
+    'VOLKSWAGEN',
+    'VW',
+    'FORCE',
+    'MG',
+    'BMW',
+    'AUDI',
+    'EICHER',
+  ];
+
+  let companyModelMap = new Map();
+
+  function parseVehicleCompanyAndModel(vehicleStr) {
+    const clean = String(vehicleStr || '').trim();
+    if (!clean) return { company: '', model: '' };
+    const upper = clean.toUpperCase();
+    for (const make of KNOWN_MAKES) {
+      if (upper === make || upper.startsWith(make + ' ')) {
+        const rest = clean.slice(make.length).trim();
+        return { company: make, model: rest || clean };
+      }
+    }
+    const spaceIdx = clean.indexOf(' ');
+    if (spaceIdx > 0) {
+      return {
+        company: clean.slice(0, spaceIdx).toUpperCase(),
+        model: clean.slice(spaceIdx + 1).trim(),
+      };
+    }
+    return { company: upper, model: clean };
+  }
+
+  function buildCompanyModelFilters(partsList) {
+    companyModelMap = new Map();
+    partsList.forEach((p) => {
+      p.vehicles.forEach((v) => {
+        const { company, model } = parseVehicleCompanyAndModel(v);
+        if (!company) return;
+        if (!companyModelMap.has(company)) {
+          companyModelMap.set(company, new Set());
+        }
+        if (model) {
+          companyModelMap.get(company).add(model);
+        }
+      });
+    });
+
+    if (companyFilter) {
+      const companies = Array.from(companyModelMap.keys()).sort((a, b) => a.localeCompare(b));
+      companyFilter.innerHTML = '<option value="">1. All Vehicle Companies</option>';
+      companies.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        companyFilter.appendChild(opt);
+      });
+    }
+
+    populateModelFilter('');
+  }
+
+  function populateModelFilter(selectedCompany) {
     if (!vehicleFilter) return;
-    const currentVal = vehicleFilter.value;
-    vehicleFilter.innerHTML = '<option value="">All compatible vehicles</option>';
-    vehicles.forEach((v) => {
+    if (!selectedCompany) {
+      vehicleFilter.innerHTML = '<option value="">2. Select Company First</option>';
+      vehicleFilter.disabled = true;
+      return;
+    }
+    const modelsSet = companyModelMap.get(selectedCompany) || new Set();
+    const models = Array.from(modelsSet).sort((a, b) => a.localeCompare(b));
+    vehicleFilter.innerHTML = `<option value="">2. All ${escapeHtml(selectedCompany)} Models (${models.length})</option>`;
+    models.forEach((m) => {
       const opt = document.createElement('option');
-      opt.value = v;
-      opt.textContent = v;
+      opt.value = m;
+      opt.textContent = m;
       vehicleFilter.appendChild(opt);
     });
-    if (currentVal) vehicleFilter.value = currentVal;
+    vehicleFilter.disabled = false;
   }
 
   function applyFilters() {
-    const selectedVehicle = vehicleFilter ? vehicleFilter.value.trim().toLowerCase() : '';
+    const selectedCompany = companyFilter ? companyFilter.value.trim().toUpperCase() : '';
+    const selectedModel = vehicleFilter ? vehicleFilter.value.trim().toLowerCase() : '';
     const searchKeywords = partSearch ? partSearch.value.trim().toLowerCase() : '';
 
     if (clearPartSearchBtn) {
@@ -144,9 +226,14 @@
       const partId = String(part.id);
       const vehiclesLower = part.vehicles.map(v => v.toLowerCase());
 
-      if (selectedVehicle) {
-        const match = vehiclesLower.some(v => v === selectedVehicle || v.includes(selectedVehicle));
-        if (!match) return false;
+      if (selectedCompany || selectedModel) {
+        const vehicleMatches = part.vehicles.some((v) => {
+          const parsed = parseVehicleCompanyAndModel(v);
+          if (selectedCompany && parsed.company !== selectedCompany) return false;
+          if (selectedModel && parsed.model.toLowerCase() !== selectedModel) return false;
+          return true;
+        });
+        if (!vehicleMatches) return false;
       }
 
       if (searchKeywords) {
@@ -203,7 +290,8 @@
         if (resetBtn) {
           resetBtn.onclick = () => {
             if (partSearch) partSearch.value = '';
-            if (vehicleFilter) vehicleFilter.value = '';
+            if (companyFilter) companyFilter.value = '';
+            populateModelFilter('');
             applyFilters();
           };
         }
@@ -260,11 +348,11 @@
 
     parts.forEach((part) => {
       const card = document.createElement('article');
-      card.className = 'part-card';
-
       const partNameOrRef = part.name || `Part #${part.id}`;
       const altText = `${partNameOrRef} - ${supplierData ? supplierData.name : 'SRM'}`;
       const imageUrl = part.imageUrl || part.image_url || '';
+
+      card.className = imageUrl ? 'part-card' : 'part-card part-card-compact';
 
       const vehiclesContainer = document.createElement('div');
       vehiclesContainer.className = 'vehicles';
@@ -307,11 +395,7 @@
             <div class="part-zoom-hint">Enlarge Photo</div>
           </div>
         `
-        : `
-          <div class="part-image-box part-image-empty">
-            <div class="part-image-placeholder" style="display:flex;font-weight:700;color:#111827;">${escapeHtml(partNameOrRef)}</div>
-          </div>
-        `;
+        : `<div class="part-compact-accent"></div>`;
 
       card.innerHTML = `
         ${imageBlockHtml}
@@ -336,7 +420,14 @@
     partGrid.appendChild(fragment);
   }
 
-  // Event Listeners with Debounced Search
+  // Event Listeners with Cascading Company -> Model Filter & Debounced Search
+  if (companyFilter) {
+    companyFilter.addEventListener('change', () => {
+      populateModelFilter(companyFilter.value.trim().toUpperCase());
+      applyFilters();
+    });
+  }
+
   if (vehicleFilter) {
     vehicleFilter.addEventListener('change', applyFilters);
   }
