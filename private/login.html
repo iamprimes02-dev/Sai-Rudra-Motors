@@ -3,49 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dealer Login — Sai Rudra Motors</title>
-  <link rel="stylesheet" href="/css/admin.css?v=3.9">
-  <script src="/js/theme.js?v=3.9"></script>
+  <title>Dealer Login — Sai Rudra Motors (SRM.)</title>
+  <link rel="stylesheet" href="/css/admin.css?v=6.0">
+  <script src="/js/theme.js?v=6.0"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 </head>
 <body class="login-body">
-  <!-- Minimalist Floating Top Dock -->
+  <div class="login-dot-bg" aria-hidden="true"></div>
+  <div class="login-red-glow" aria-hidden="true"></div>
+
+  <!-- Minimalist Top Navigation -->
   <header class="login-nav-header">
-    <a href="/" class="login-nav-back" aria-label="Return to customer catalogue">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-      <span>Customer Catalogue</span>
+    <a href="/" class="login-brand-link" aria-label="Sai Rudra Motors Home">
+      <span class="login-srm-wordmark">SRM<span class="login-srm-dot">.</span></span>
+      <span class="login-brand-sep"></span>
+      <span class="login-brand-name">Sai Rudra Motors</span>
     </a>
-    <div class="login-nav-actions">
-      <!-- Apple Theme Toggle Button (Light / Dark) -->
-      <button class="srm-theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Theme" title="Toggle Theme">
-        <svg class="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-        <svg class="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-      </button>
-    </div>
+    <a href="/" class="login-nav-back" aria-label="Return to customer catalogue">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <span>Back to Storefront</span>
+    </a>
   </header>
 
-  <!-- Ambient Light Mesh Background -->
-  <div class="login-wrapper">
-    <div class="srm-ambient-mesh" aria-hidden="true">
-      <div class="ambient-orb orb-blue"></div>
-      <div class="ambient-orb orb-indigo"></div>
-    </div>
-
-    <!-- Precision Dealer Terminal HUD Card -->
+  <main class="login-wrapper">
     <div class="login-card">
       <div class="login-header">
-        <div class="brand-crest login-brand-crest">
-          <span class="crest-monogram">SRM</span>
-          <span class="crest-accent"></span>
-        </div>
         <div class="login-status-badge">
           <span class="badge-pulse-dot"></span>
           <span>AUTHORIZED DEALER ACCESS</span>
         </div>
-        <h1 class="login-title">Dealer Portal</h1>
-        <p class="login-subtitle">Sai Rudra Motors &bull; Inventory &amp; Dispatch Terminal</p>
+        <h1 class="login-title">Dealer Portal<span class="login-srm-dot">.</span></h1>
+        <p class="login-subtitle">Sai Rudra Motors &bull; Hubballi Inventory &amp; Dispatch Counter</p>
       </div>
 
       <form id="loginForm" novalidate>
@@ -73,12 +63,12 @@
 
       <div class="login-security-footer">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-        <span>256-Bit Encrypted Session &bull; Karnataka Hub</span>
+        <span>Encrypted Session &bull; Hubballi, Karnataka</span>
       </div>
     </div>
-  </div>
+  </main>
 
-  <script src="/js/admin.js?v=3.9"></script>
+  <script src="/js/admin.js?v=6.0"></script>
   <script>
     const togglePwd = document.getElementById('togglePwd');
     const pwdInput = document.getElementById('password');
