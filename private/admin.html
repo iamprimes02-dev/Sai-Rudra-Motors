@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dealer Terminal — Sai Rudra Motors</title>
-  <link rel="stylesheet" href="/css/admin.css?v=6.1">
-  <script src="/js/theme.js?v=6.1"></script>
+  <link rel="stylesheet" href="/css/admin.css?v=6.2">
+  <script src="/js/theme.js?v=6.2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
@@ -252,6 +252,10 @@
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
             <span>View on Customer Site ↗</span>
           </a>
+          <button class="btn-secondary" id="bulkImportBtn" title="Upload or paste CSV parts list">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span>Bulk Import CSV</span>
+          </button>
           <button class="btn-primary" id="addPartBtn">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             <span>Add Part</span>
@@ -286,7 +290,7 @@
       <div class="admin-form-container">
         <form id="partForm" novalidate class="form-panel">
           <div class="form-group">
-            <label>Part Photo (required)</label>
+            <label>Part Photo (optional)</label>
             <div class="image-picker" id="imagePicker" role="button" tabindex="0">
               <input type="file" id="partImage" accept="image/jpeg,image/png,image/webp" style="display:none;">
               <div class="picker-icon-wrap">
@@ -410,8 +414,30 @@
     </div>
   </div>
 
+  <!-- Bulk CSV Import dialog -->
+  <div class="modal-overlay" id="bulkImportOverlay" role="dialog" aria-modal="true" aria-labelledby="bulkImportTitle">
+    <div class="modal modal-wide">
+      <h3 id="bulkImportTitle">Bulk Import Parts (CSV)</h3>
+      <p class="bulk-hint">Upload a <code>.csv</code> file or paste CSV rows below. Columns like <code>Part No.</code>, <code>Type</code>, <code>Series</code>, <code>Brand</code>, and <code>Application / Vehicles</code> are auto-detected. Any <code>MRP / Price</code> column is automatically ignored.</p>
+      <div class="form-group">
+        <label for="bulkCsvFile">Choose CSV File</label>
+        <input type="file" id="bulkCsvFile" accept=".csv,text/csv">
+      </div>
+      <div class="form-group">
+        <label for="bulkCsvText">Or Paste CSV Data</label>
+        <textarea id="bulkCsvText" rows="7" placeholder="Page,Series,Brand,Part No.,Type,Sangsin Application,MRP&#10;1,Hi-Q,HYUNDAI,SP1172,FRT/PAD,I10,981"></textarea>
+      </div>
+      <div class="bulk-preview-box" id="bulkPreviewSummary">Select a CSV file or paste rows to preview.</div>
+      <div class="field-error" id="bulkImportError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="bulkImportCancel">Cancel</button>
+        <button type="button" class="btn-primary" id="bulkImportConfirm" disabled>Import Parts</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast toast-success hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="/js/admin.js?v=6.1"></script>
+  <script src="/js/admin.js?v=6.2"></script>
 </body>
 </html>

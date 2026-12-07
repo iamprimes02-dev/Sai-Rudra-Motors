@@ -1696,6 +1696,41 @@ html[data-theme="dark"] .theme-icon-moon {
   display: block !important;
 }
 
+.modal-wide {
+  max-width: 580px !important;
+  width: 94% !important;
+}
+
+.bulk-hint {
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+.modal-wide textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+  font-family: monospace;
+  font-size: 0.78rem;
+  resize: vertical;
+}
+
+.bulk-preview-box {
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+
 /* ==========================================================================
    Login Page Styles (Precision Depot HUD)
    ========================================================================== */

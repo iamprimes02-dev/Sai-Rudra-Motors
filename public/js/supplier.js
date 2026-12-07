@@ -299,12 +299,22 @@
         vehiclesContainer.appendChild(moreChip);
       }
 
+      const imageBlockHtml = imageUrl
+        ? `
+          <div class="part-image-box" data-view="${escapeAttr(imageUrl)}" data-view-alt="${escapeHtml(altText)}">
+            <img src="${escapeAttr(imageUrl)}" alt="${escapeHtml(altText)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="part-image-placeholder">${escapeHtml(partNameOrRef)}</div>
+            <div class="part-zoom-hint">Enlarge Photo</div>
+          </div>
+        `
+        : `
+          <div class="part-image-box part-image-empty">
+            <div class="part-image-placeholder" style="display:flex;font-weight:700;color:#111827;">${escapeHtml(partNameOrRef)}</div>
+          </div>
+        `;
+
       card.innerHTML = `
-        <div class="part-image-box" data-view="${escapeAttr(imageUrl)}" data-view-alt="${escapeHtml(altText)}">
-          <img src="${escapeAttr(imageUrl)}" alt="${escapeHtml(altText)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-          <div class="part-image-placeholder">${escapeHtml(partNameOrRef)}</div>
-          <div class="part-zoom-hint">Enlarge Photo</div>
-        </div>
+        ${imageBlockHtml}
         <div class="part-body">
           <h4 class="part-name ${!part.name ? 'part-name-muted' : ''}">${escapeHtml(partNameOrRef)}</h4>
           <div class="part-vehicles-label">Compatible Vehicles:</div>

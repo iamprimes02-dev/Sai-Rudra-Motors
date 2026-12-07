@@ -142,8 +142,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Back to dashboard from parts view
   document.getElementById('backToDashboard').addEventListener('click', () => switchView('dashboard'));
 
-  // Add part
+  // Add part & Bulk CSV import
   document.getElementById('addPartBtn').addEventListener('click', () => openPartForm(null));
+  const bulkImportBtn = document.getElementById('bulkImportBtn');
+  if (bulkImportBtn) bulkImportBtn.addEventListener('click', openBulkImportModal);
+  const bulkCsvFile = document.getElementById('bulkCsvFile');
+  if (bulkCsvFile) bulkCsvFile.addEventListener('change', handleBulkCsvFileSelect);
+  const bulkCsvText = document.getElementById('bulkCsvText');
+  if (bulkCsvText) bulkCsvText.addEventListener('input', updateBulkCsvPreview);
+  const bulkImportCancel = document.getElementById('bulkImportCancel');
+  if (bulkImportCancel) bulkImportCancel.addEventListener('click', closeBulkImportModal);
+  const bulkImportConfirm = document.getElementById('bulkImportConfirm');
+  if (bulkImportConfirm) bulkImportConfirm.addEventListener('click', handleBulkImportSubmit);
 
   // Back to parts from part form
   document.getElementById('backToParts').addEventListener('click', () => switchView('supplierParts'));
@@ -796,9 +806,12 @@ async function openSupplierParts(id) {
       card.className = 'admin-part-card';
       const imageUrl = part.imageUrl;
       const vehicleTagsHtml = (vehicles || []).map(v => `<span class="admin-vehicle-pill">${escapeHtml(v)}</span>`).join('');
+      const pedestalHtml = imageUrl
+        ? `<img src="${escapeAttr(imageUrl)}" alt="Part photo" onerror="this.style.display='none';">`
+        : `<span style="font-size:0.72rem;font-weight:700;color:var(--color-text-muted);text-align:center;padding:6px;">No Photo</span>`;
       card.innerHTML = `
         <div class="admin-part-pedestal">
-          <img src="${escapeAttr(imageUrl)}" alt="Part photo" onerror="this.src='';this.style.background='var(--color-bg)';this.textContent='No image'">
+          ${pedestalHtml}
         </div>
         <div class="info">
           <h3>${escapeHtml(part.name || 'Part #' + part.id)}</h3>
@@ -892,13 +905,7 @@ async function handlePartFormSubmit(e) {
   errorEl.textContent = '';
   btn.disabled = true;
 
-  // Validate: image required for new part
-  if (!id && !partImageFile) {
-    errorEl.textContent = 'A photo is required.';
-    btn.disabled = false;
-    return;
-  }
-  // Validate: at least one vehicle
+  // Photo is optional; validate at least one vehicle
   if (tags.length === 0) {
     errorEl.textContent = 'Add at least one compatible vehicle.';
     btn.disabled = false;
@@ -1235,4 +1242,207 @@ function formatPhoneDisplay(num) {
     return `+91 ${clean.slice(0, 5)} ${clean.slice(5)}`;
   }
   return clean ? `+${clean}` : 'Not set';
+}
+
+// --- Bulk CSV Import ---
+
+let parsedBulkParts = [];
+
+function openBulkImportModal() {
+  const overlay = document.getElementById('bulkImportOverlay');
+  const fileEl = document.getElementById('bulkCsvFile');
+  const textEl = document.getElementById('bulkCsvText');
+  const errEl = document.getElementById('bulkImportError');
+  const summaryEl = document.getElementById('bulkPreviewSummary');
+  const confirmBtn = document.getElementById('bulkImportConfirm');
+
+  parsedBulkParts = [];
+  if (fileEl) fileEl.value = '';
+  if (textEl) textEl.value = '';
+  if (errEl) errEl.textContent = '';
+  if (summaryEl) summaryEl.textContent = 'Select a CSV file or paste rows to preview.';
+  if (confirmBtn) confirmBtn.disabled = true;
+  if (overlay) overlay.classList.add('open');
+}
+
+function closeBulkImportModal() {
+  const overlay = document.getElementById('bulkImportOverlay');
+  if (overlay) overlay.classList.remove('open');
+}
+
+function handleBulkCsvFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const textEl = document.getElementById('bulkCsvText');
+    if (textEl) textEl.value = String(reader.result || '');
+    updateBulkCsvPreview();
+  };
+  reader.readAsText(file);
+}
+
+// RFC-4180 compliant CSV parser supporting quoted commas
+function parseCsvRows(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(field.trim());
+      field = '';
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(field.trim());
+      if (row.some((cell) => cell !== '')) rows.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += ch;
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field.trim());
+    if (row.some((cell) => cell !== '')) rows.push(row);
+  }
+  return rows;
+}
+
+function buildPartsFromCsv(csvText) {
+  const rows = parseCsvRows(csvText);
+  if (rows.length < 2) return [];
+
+  const header = rows[0].map((h) => h.toLowerCase());
+  const idxPartNo = header.findIndex((h) => h.includes('part'));
+  const idxType = header.findIndex((h) => h === 'type' || h.includes('type'));
+  const idxSeries = header.findIndex((h) => h.includes('series'));
+  const idxBrand = header.findIndex((h) => h === 'brand' || h === 'make' || h.includes('vehicle make'));
+  const idxApp = header.findIndex((h) => h.includes('application') || h.includes('vehicle') || h.includes('model'));
+  const idxName = header.findIndex((h) => h === 'name' || h === 'part name');
+
+  const parts = [];
+  for (let r = 1; r < rows.length; r++) {
+    const cols = rows[r];
+    const partNo = idxPartNo >= 0 ? (cols[idxPartNo] || '') : '';
+    const type = idxType >= 0 ? (cols[idxType] || '') : '';
+    const series = idxSeries >= 0 ? (cols[idxSeries] || '') : '';
+    const rawMake = idxBrand >= 0 ? (cols[idxBrand] || '') : '';
+    const cleanMake = rawMake.replace(/\s*-\s*HI-Q\+?/i, '').trim();
+
+    let partName = '';
+    if (partNo) {
+      partName = [partNo, type].filter(Boolean).join(' — ');
+      if (series) partName += ` (${series})`;
+    } else if (idxName >= 0 && cols[idxName]) {
+      partName = cols[idxName];
+    }
+    if (partName.length > 120) partName = partName.slice(0, 120);
+
+    const appCell = idxApp >= 0 ? (cols[idxApp] || '') : (cols[cols.length - 1] || '');
+    const rawTokens = appCell.split(/[\/,]+/).map((t) => t.trim()).filter(Boolean);
+    const vehicles = [];
+    const seen = new Set();
+    for (const tok of rawTokens) {
+      const entry = cleanMake && !tok.toLowerCase().startsWith(cleanMake.toLowerCase())
+        ? `${cleanMake} ${tok}`
+        : tok;
+      const truncated = entry.slice(0, 60).trim();
+      const key = truncated.toLowerCase();
+      if (truncated && !seen.has(key)) {
+        seen.add(key);
+        vehicles.push(truncated);
+      }
+    }
+
+    if (vehicles.length > 0 && (partName || vehicles.length > 0)) {
+      parts.push({ name: partName || null, vehicles: vehicles.slice(0, 30) });
+    }
+  }
+  return parts;
+}
+
+function updateBulkCsvPreview() {
+  const textEl = document.getElementById('bulkCsvText');
+  const summaryEl = document.getElementById('bulkPreviewSummary');
+  const confirmBtn = document.getElementById('bulkImportConfirm');
+  const errEl = document.getElementById('bulkImportError');
+
+  if (errEl) errEl.textContent = '';
+  const text = textEl ? textEl.value.trim() : '';
+  if (!text) {
+    parsedBulkParts = [];
+    if (summaryEl) summaryEl.textContent = 'Select a CSV file or paste rows to preview.';
+    if (confirmBtn) confirmBtn.disabled = true;
+    return;
+  }
+
+  parsedBulkParts = buildPartsFromCsv(text);
+  if (parsedBulkParts.length === 0) {
+    if (summaryEl) summaryEl.textContent = 'No valid part rows detected. Ensure header row + data rows are present.';
+    if (confirmBtn) confirmBtn.disabled = true;
+    return;
+  }
+
+  const sample = parsedBulkParts.slice(0, 3).map((p) =>
+    `• ${p.name || 'Part'} → ${p.vehicles.slice(0, 3).join(', ')}${p.vehicles.length > 3 ? '...' : ''}`
+  ).join('<br>');
+  if (summaryEl) {
+    summaryEl.innerHTML = `<strong>Ready to import ${parsedBulkParts.length} parts</strong> (MRP/prices ignored):<br>${sample}`;
+  }
+  if (confirmBtn) confirmBtn.disabled = false;
+}
+
+async function handleBulkImportSubmit() {
+  const errEl = document.getElementById('bulkImportError');
+  const confirmBtn = document.getElementById('bulkImportConfirm');
+  if (!currentSupplierId || parsedBulkParts.length === 0) return;
+
+  if (errEl) errEl.textContent = '';
+  if (confirmBtn) {
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = 'Importing...';
+  }
+
+  try {
+    // Upload in batches of 250 to stay well under payload limits
+    let totalInserted = 0;
+    for (let i = 0; i < parsedBulkParts.length; i += 250) {
+      const batch = parsedBulkParts.slice(i, i + 250);
+      const res = await apiRequest(`/api/admin/suppliers/${currentSupplierId}/parts/bulk`, {
+        method: 'POST',
+        body: JSON.stringify({ parts: batch }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (errEl) errEl.textContent = data.error || 'Bulk import failed.';
+        return;
+      }
+      totalInserted += Number(data.inserted || batch.length);
+    }
+
+    closeBulkImportModal();
+    showToastMessage(`Imported ${totalInserted} parts.`);
+    openSupplierParts(currentSupplierId);
+  } catch (err) {
+    if (errEl) errEl.textContent = 'Failed to import parts.';
+  } finally {
+    if (confirmBtn) {
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = 'Import Parts';
+    }
+  }
 }

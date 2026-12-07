@@ -156,6 +156,21 @@ test('admin supplier CRUD and settings workflow', async () => {
   // Restore settings to original
   await request('PUT', base + '/api/admin/settings', { businessName: origName, whatsappNumber: origWa }, { 'X-CSRF-Token': adminCsrf });
 
+  // Bulk import parts without images
+  const bulkRes = await request('POST', base + `/api/admin/suppliers/${supplierId}/parts/bulk`, {
+    parts: [
+      { name: 'SP1172 — FRT/PAD (Hi-Q)', vehicles: ['HYUNDAI I10'] },
+      { name: 'SP2086 — FRT/PAD (Hi-Q)', vehicles: ['MARUTI SUZUKI SWIFT', 'MARUTI SUZUKI DZIRE'] },
+    ],
+  }, { 'X-CSRF-Token': adminCsrf });
+  assert.strictEqual(bulkRes.status, 201);
+  assert.strictEqual(bulkRes.body.inserted, 2);
+
+  const pubPartsRes = await request('GET', base + `/api/suppliers/${supplierId}/parts`);
+  assert.strictEqual(pubPartsRes.status, 200);
+  assert.strictEqual(pubPartsRes.body.parts.length, 2);
+  assert.strictEqual(pubPartsRes.body.parts[0].imageUrl, null);
+
   // Delete supplier
   const delRes = await request('DELETE', base + `/api/admin/suppliers/${supplierId}`, {}, { 'X-CSRF-Token': adminCsrf });
   assert.strictEqual(delRes.status, 200);

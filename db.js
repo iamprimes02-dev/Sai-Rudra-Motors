@@ -506,7 +506,7 @@ const stmt = {
         .insert({
           supplier_id: Number(supplierId),
           name: name || null,
-          image_key: imageKey,
+          image_key: imageKey || '',
           vehicles: vehiclesPayload,
         })
         .select('*')
@@ -527,7 +527,7 @@ const stmt = {
           lastInsertRowid: _inMemoryParts.length + 1,
           supplier_id: Number(supplierId),
           name,
-          image_key: imageKey,
+          image_key: imageKey || '',
           vehicles: vehiclesPayload,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
@@ -537,6 +537,43 @@ const stmt = {
       }
       throw err;
     }
+  },
+  async createPartsBulk(supplierId, partsList) {
+    const sid = Number(supplierId);
+    const rows = partsList.map((p) => ({
+      supplier_id: sid,
+      name: p.name || null,
+      image_key: '',
+      vehicles: typeof p.vehicles === 'string' ? p.vehicles : JSON.stringify(p.vehicles || []),
+    }));
+    try {
+      const { data, error } = await supabase
+        .from('parts')
+        .insert(rows)
+        .select('id');
+      if (!error && data) {
+        return data.length;
+      }
+      if (error) {
+        console.error('Supabase createPartsBulk error:', error);
+        throw new Error('Database error: ' + (error.message || 'Bulk insert failed'));
+      }
+    } catch (err) {
+      console.error('createPartsBulk exception:', err);
+      if (process.env.NODE_ENV === 'test' || !process.env.SUPABASE_URL || process.env.SUPABASE_URL.includes('test')) {
+        for (const r of rows) {
+          _inMemoryParts.push({
+            id: _inMemoryParts.length + 1,
+            ...r,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          });
+        }
+        return rows.length;
+      }
+      throw err;
+    }
+    return 0;
   },
   async updatePart(id, name, imageKey, vehicles) {
     const updateData = { updated_at: new Date().toISOString() };

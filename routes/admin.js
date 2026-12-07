@@ -306,17 +306,16 @@ router.post('/suppliers/:id/parts', adminWriteMiddleware, async (req, res) => {
     rawBody: req.rawBody,
   });
   const file = files.image;
-  if (!file) {
-    return res.status(400).json({ error: 'Image is required.' });
-  }
+  let ext = null;
+  if (file) {
+    if (file.size > 5 * 1024 * 1024) {
+      return res.status(413).json({ error: 'File too large.' });
+    }
 
-  if (file.size > 5 * 1024 * 1024) {
-    return res.status(413).json({ error: 'File too large.' });
-  }
-
-  const ext = validateImageBuffer(file.data);
-  if (!ext) {
-    return res.status(415).json({ error: 'Only JPG, PNG, or WebP images are accepted.' });
+    ext = validateImageBuffer(file.data);
+    if (!ext) {
+      return res.status(415).json({ error: 'Only JPG, PNG, or WebP images are accepted.' });
+    }
   }
 
   const nameValidation = validatePartName(fields.name);
@@ -329,10 +328,12 @@ router.post('/suppliers/:id/parts', adminWriteMiddleware, async (req, res) => {
     return res.status(400).json({ error: vehiclesValidation.error });
   }
 
-  // Write order: put to Supabase Storage first, then Postgres row
-  let imageKey = null;
+  // Write order: put to Supabase Storage first (if image provided), then Postgres row
+  let imageKey = '';
   try {
-    imageKey = await saveImageFile(file.data, ext);
+    if (file && ext) {
+      imageKey = await saveImageFile(file.data, ext);
+    }
     const part = await stmt.createPart(
       id,
       nameValidation.value,
@@ -348,6 +349,43 @@ router.post('/suppliers/:id/parts', adminWriteMiddleware, async (req, res) => {
     console.error('Failed to save part:', err);
     return res.status(500).json({ error: err.message || 'Failed to save part.' });
   }
+});
+
+// POST /api/admin/suppliers/:id/parts/bulk (JSON)
+router.post('/suppliers/:id/parts/bulk', adminWriteMiddleware, async (req, res) => {
+  const id = Number(req.params.id);
+  const supplier = await stmt.getSupplierById(id);
+  if (!supplier) {
+    return res.status(404).json({ error: 'Supplier not found.' });
+  }
+
+  const rawParts = Array.isArray(req.body && req.body.parts) ? req.body.parts : null;
+  if (!rawParts || rawParts.length === 0) {
+    return res.status(400).json({ error: 'Provide a non-empty parts array.' });
+  }
+  if (rawParts.length > 500) {
+    return res.status(400).json({ error: 'Maximum 500 parts per bulk import.' });
+  }
+
+  const validParts = [];
+  for (let i = 0; i < rawParts.length; i++) {
+    const item = rawParts[i] || {};
+    const nameValidation = validatePartName(item.name);
+    if (!nameValidation.ok) {
+      return res.status(400).json({ error: `Row ${i + 1}: ${nameValidation.error}` });
+    }
+    const vehiclesValidation = validateVehicles(item.vehicles);
+    if (!vehiclesValidation.ok) {
+      return res.status(400).json({ error: `Row ${i + 1}: ${vehiclesValidation.error}` });
+    }
+    validParts.push({
+      name: nameValidation.value,
+      vehicles: vehiclesValidation.value,
+    });
+  }
+
+  const insertedCount = await stmt.createPartsBulk(id, validParts);
+  return res.status(201).json({ ok: true, inserted: insertedCount });
 });
 
 // PATCH /api/admin/parts/:id (multipart)
