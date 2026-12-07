@@ -2923,12 +2923,200 @@ textarea {
   body {
     padding-bottom: 68px;
   }
+
   .srm-floating-wa {
     display: none !important;
   }
+
   .srm-back-to-top {
     bottom: 76px !important;
     right: 16px !important;
+  }
+
+  /* Utility Bar & Navbar */
+  .srm-utility-inner {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    gap: 8px;
+  }
+
+  .srm-utility-left .utility-sep,
+  .srm-utility-left .utility-item {
+    display: none;
+  }
+
+  .srm-nav-inner {
+    height: 60px;
+    gap: 10px;
+  }
+
+  .srm-wordmark {
+    font-size: 1.45rem;
+  }
+
+  .company-name {
+    font-size: 0.86rem;
+  }
+
+  .quote-list-btn {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 0.78rem;
+    gap: 6px;
+  }
+
+  .srm-wa-btn {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 0.78rem;
+  }
+
+  /* Hero & Vehicle Search */
+  .srm-hero-dark {
+    padding: 28px 0 36px;
+  }
+
+  .hero-main-grid {
+    gap: 24px;
+  }
+
+  .hero-pill-badge {
+    margin-bottom: 14px;
+    font-size: 0.68rem;
+  }
+
+  .hero-display-title {
+    font-size: 2.15rem;
+    margin-bottom: 14px;
+  }
+
+  .hero-lead-copy {
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+  }
+
+  .hero-cta-row {
+    margin-bottom: 24px;
+    gap: 10px;
+  }
+
+  .hero-stats-row {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .fast-track-card {
+    padding: 16px;
+  }
+
+  .vehicle-search-card {
+    padding: 18px 16px;
+    margin-top: 24px;
+  }
+
+  /* Sections & Cards */
+  .srm-section {
+    padding: 40px 0;
+  }
+
+  .about-overview-card,
+  .enquiry-form-card {
+    padding: 20px 16px;
+  }
+
+  .quote-drawer {
+    max-width: 100%;
+  }
+
+  /* Supplier Catalogue Page */
+  .supplier-brand-hero {
+    padding: 22px 0;
+  }
+
+  .supplier-brand-container {
+    gap: 14px;
+  }
+
+  .brand-logo-frame {
+    width: 76px;
+    height: 76px;
+    padding: 8px;
+    border-radius: 12px;
+  }
+
+  .brand-hero-action {
+    width: 100%;
+  }
+
+  .srm-brand-quote-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .catalogue-filter-bar {
+    position: static;
+  }
+
+  .filter-bar-container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .filter-search,
+  .corporate-select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .catalogue-main {
+    padding: 24px 0 48px;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand-divider,
+  .company-descriptor {
+    display: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .srm-utility-right .portal-link {
+    display: none;
+  }
+
+  .btn-hero-red,
+  .btn-hero-outline,
+  .btn-vs-find,
+  .btn-promo-red {
+    width: 100%;
+  }
+
+  .ef-actions {
+    flex-direction: column;
+  }
+
+  .btn-ef-wa,
+  .btn-ef-copy {
+    width: 100%;
+  }
+
+  .ft-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-card-footer {
+    flex-wrap: wrap;
+  }
+
+  .dir-grid-5 {
+    grid-template-columns: 1fr;
   }
 }
 
