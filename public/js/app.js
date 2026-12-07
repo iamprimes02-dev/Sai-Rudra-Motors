@@ -314,13 +314,13 @@ function makePartContactBtn(partId, supplier, partNameOrRef, vehicles) {
   return btn;
 }
 
-// Home Page: Distributor Brand Showcase with Real Logos & Filtering
+// Home Page: Distributor Brand Showcase, Quote List, Vehicle Search & Enquiry
 function initHomePage() {
   const grid = document.getElementById('supplierGrid');
   const emptyState = document.getElementById('emptyState');
   const searchInput = document.getElementById('supplierSearch');
   const clearBtn = document.getElementById('clearSearchBtn');
-  const searchCountEl = document.getElementById('supplierSearchCount');
+  const headerSearchForm = document.getElementById('headerSearchForm');
   const componentPills = document.getElementById('componentPills');
   const resetBtn = document.getElementById('resetSearchBtn');
   const quoteForm = document.getElementById('heroQuickQuoteForm');
@@ -329,47 +329,90 @@ function initHomePage() {
 
   let brandList = OFFICIAL_DISTRIBUTORS;
   let activeCategory = 'all';
+  const quoteItems = [];
 
-  function updateBrandCounters(total, shown) {
+  const VEHICLE_MODELS = {
+    'Maruti Suzuki': ['Swift', 'Dzire', 'Ertiga', 'Baleno', 'Brezza', 'WagonR', 'Alto', 'Ciaz', 'Eeco'],
+    'Toyota': ['Innova Crysta', 'Innova Hycross', 'Fortuner', 'Etios', 'Glanza', 'Urban Cruiser'],
+    'Hyundai': ['i20', 'Creta', 'Verna', 'Grand i10', 'Venue', 'Aura', 'Santro'],
+    'Mahindra': ['Bolero', 'Bolero Pik-Up', 'Scorpio', 'XUV500', 'XUV700', 'Thar', 'Supro'],
+    'Tata': ['Tata Ace', 'Tata Intra', 'Nexon', 'Tiago', 'Altroz', 'Harrier', '407 / LCV'],
+    'Honda': ['City', 'Amaze', 'WR-V', 'Jazz'],
+    'Kia': ['Seltos', 'Sonet', 'Carens'],
+  };
+
+  function renderQuoteList() {
+    const countEl = document.getElementById('quoteListCount');
+    const emptyEl = document.getElementById('quoteListEmpty');
+    const chipsEl = document.getElementById('quoteListChips');
+    const clearQuoteBtn = document.getElementById('clearQuoteListBtn');
+
+    if (countEl) countEl.textContent = quoteItems.length;
+
+    if (emptyEl && chipsEl) {
+      if (quoteItems.length === 0) {
+        emptyEl.classList.remove('hidden');
+        chipsEl.classList.add('hidden');
+        chipsEl.innerHTML = '';
+        if (clearQuoteBtn) clearQuoteBtn.classList.add('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        chipsEl.classList.remove('hidden');
+        if (clearQuoteBtn) clearQuoteBtn.classList.remove('hidden');
+        chipsEl.innerHTML = '';
+        quoteItems.forEach((item, idx) => {
+          const chip = document.createElement('span');
+          chip.className = 'sq-chip';
+          chip.innerHTML = `<span>${escapeHtml(item)}</span><button type="button" class="sq-chip-remove" aria-label="Remove ${escapeAttr(item)}">&times;</button>`;
+          chip.querySelector('.sq-chip-remove').addEventListener('click', () => {
+            quoteItems.splice(idx, 1);
+            renderQuoteList();
+            syncQuoteButtonsState();
+          });
+          chipsEl.appendChild(chip);
+        });
+      }
+    }
+    syncQuoteButtonsState();
+  }
+
+  function syncQuoteButtonsState() {
+    document.querySelectorAll('.btn-add-quote[data-quote-brand]').forEach((btn) => {
+      const name = btn.getAttribute('data-quote-brand');
+      const added = quoteItems.includes(name);
+      btn.classList.toggle('added', added);
+      btn.textContent = added ? '✓ Added' : '+ Quote';
+    });
+    document.querySelectorAll('.cat-tile[data-quote-item]').forEach((tile) => {
+      const name = tile.getAttribute('data-quote-item');
+      tile.classList.toggle('selected', quoteItems.includes(name));
+    });
+  }
+
+  function toggleQuoteItem(itemName) {
+    if (!itemName) return;
+    const idx = quoteItems.indexOf(itemName);
+    if (idx === -1) {
+      quoteItems.push(itemName);
+      showToast(`Added "${itemName}" to Quote List`);
+    } else {
+      quoteItems.splice(idx, 1);
+      showToast(`Removed "${itemName}" from Quote List`);
+    }
+    renderQuoteList();
+  }
+
+  function updateBrandCounters(total) {
     document.querySelectorAll('.brand-total-count').forEach((el) => {
       el.textContent = total;
     });
-    document.querySelectorAll('.brand-shown-count').forEach((el) => {
-      el.textContent = shown;
-    });
-
-    const heroSub = document.getElementById('heroBrandSubtitle');
-    if (heroSub) {
-      heroSub.innerHTML = `Direct from <span class="brand-total-count">${total}</span> Leading Brands.`;
-    }
-
-    const allBrandsTitle = document.getElementById('allBrandsPillTitle');
-    if (allBrandsTitle) {
-      allBrandsTitle.innerHTML = `All Brands (<span class="brand-total-count">${total}</span>)`;
-    }
-
-    const sectionDesc = document.getElementById('brandsSectionDesc');
-    if (sectionDesc) {
-      sectionDesc.innerHTML = `Authorized distributors for <span class="brand-total-count">${total}</span> trusted OEM and aftermarket brands. Select any brand to check the catalogue or ask for stock.`;
-    }
-
-    const counterPill = document.getElementById('brandsCounterPillText');
-    if (counterPill) {
-      counterPill.innerHTML = `<span class="brand-total-count">${total}</span> Authorized Brands`;
-    }
-
-    if (searchCountEl) {
-      searchCountEl.textContent = shown === total
-        ? `Showing ${total} of ${total} authorized brands`
-        : `Showing ${shown} of ${total} authorized brands`;
-    }
   }
 
   function updateBrandSelectOptions(brands) {
     const sel = document.getElementById('widgetBrandSelect');
     if (!sel || !Array.isArray(brands) || brands.length === 0) return;
     const currentVal = sel.value;
-    sel.innerHTML = '<option value="">Select a brand...</option>';
+    sel.innerHTML = '<option value="Any Brand">Any / Select a brand</option>';
     brands.forEach((b) => {
       const opt = document.createElement('option');
       opt.value = b.name;
@@ -381,17 +424,18 @@ function initHomePage() {
     }
   }
 
-  function updateFooterBrandLinks(brands) {
-    const container = document.getElementById('footerBrandLinks');
-    if (!container || !Array.isArray(brands) || brands.length === 0) return;
-    container.innerHTML = '';
-    brands.forEach((b) => {
-      const a = document.createElement('a');
-      a.href = `/supplier/${b.id}`;
-      a.className = 'f-brand-link';
-      a.textContent = b.name;
-      container.appendChild(a);
-    });
+  function setActiveCategory(cat, shouldScroll = false) {
+    activeCategory = cat || 'all';
+    if (componentPills) {
+      componentPills.querySelectorAll('.comp-pill').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-category') === activeCategory);
+      });
+    }
+    applyFilters();
+    if (shouldScroll) {
+      const target = document.getElementById('brandsSection');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   function renderBrands(list) {
@@ -399,70 +443,44 @@ function initHomePage() {
 
     if (!list || list.length === 0) {
       if (emptyState) emptyState.classList.remove('hidden');
-      if (searchCountEl) searchCountEl.textContent = 'No matching brands found';
-      updateBrandCounters(brandList.length, 0);
+      updateBrandCounters(brandList.length);
       return;
     }
 
     if (emptyState) emptyState.classList.add('hidden');
-    updateBrandCounters(brandList.length, list.length);
+    updateBrandCounters(brandList.length);
 
-    list.forEach((s, idx) => {
+    list.forEach((s) => {
       const card = document.createElement('article');
       card.className = 'brand-card';
 
       const logoUrl = s.logoUrl || (s.logo ? `/logos/${s.logo}` : '/logos/01_sangsin_brakes.png');
       const categoryLabel = s.categoryLabel || s.category || 'Auto Spares';
-      const description = s.description || 'Genuine factory replacement components and assemblies.';
-      const catClass = `cat-${s.category || 'automotive'}`;
-      const lineNum = String(idx + 1).padStart(2, '0');
+      const isAdded = quoteItems.includes(s.name);
 
       card.innerHTML = `
-        <div class="brand-spotlight-layer"></div>
-        <a href="/supplier/${s.id}" class="brand-logo-container" aria-label="View ${escapeHtml(s.name)} catalogue">
-          <span class="brand-stage-watermark">${lineNum}</span>
+        <a href="/supplier/${s.id}" class="brand-logo-stage" aria-label="View ${escapeHtml(s.name)} catalogue">
           <img src="${escapeAttr(logoUrl)}" alt="${escapeHtml(s.name)} logo" class="brand-logo-img" loading="lazy" onerror="this.src='/logos/01_sangsin_brakes.png'">
         </a>
-        <div class="brand-card-body">
-          <div class="brand-card-header">
-            <span class="brand-category-badge ${catClass}">${escapeHtml(categoryLabel)}</span>
-            <span class="brand-verified-chip" title="${s.partCount > 0 ? `${s.partCount} parts available in live catalogue` : '100% Genuine Company Stock'}">
-              <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-              ${s.partCount > 0 ? `${s.partCount} ${s.partCount === 1 ? 'Part' : 'Parts'} in Catalogue` : '100% Genuine'}
-            </span>
+        <div class="brand-card-footer">
+          <div class="brand-card-meta">
+            <h3 class="brand-title"><a href="/supplier/${s.id}">${escapeHtml(s.name)}</a></h3>
+            <span class="brand-cat-sub">${escapeHtml(categoryLabel)}</span>
           </div>
-          <h3 class="brand-title"><a href="/supplier/${s.id}">${escapeHtml(s.name)}</a></h3>
-          <p class="brand-description">${escapeHtml(description)}</p>
-          <div class="brand-card-actions">
-            <a href="/supplier/${s.id}" class="btn-view-parts">
-              <span>View Catalogue</span>
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </a>
-            <button type="button" class="btn-quick-wa" data-brand="${escapeAttr(s.name)}" aria-label="Ask for Stock">
-              <svg class="wa-icon-svg" viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12.004 0C5.373 0 .004 5.373.004 12c0 2.115.547 4.102 1.516 5.836L.004 24l6.324-1.488C7.994 23.46 9.946 24 12.004 24c6.627 0 11.996-5.373 11.996-12S18.631 0 12.004 0zm6.986 16.965c-.29.816-1.688 1.554-2.355 1.654-.602.09-1.365.128-2.203-.138-.508-.16-1.16-.375-1.993-.734-3.504-1.516-5.794-5.048-5.968-5.281-.174-.233-1.423-1.895-1.423-3.614 0-1.719.897-2.564 1.216-2.912.319-.348.696-.435.928-.435.232 0 .464.002.667.013.213.012.5.081.782.76.29.7.986 2.406 1.073 2.58.087.174.145.377.029.609-.116.232-.174.377-.348.58-.174.203-.367.454-.522.61-.174.174-.356.363-.153.712.203.348.904 1.493 1.939 2.416 1.332 1.188 2.455 1.556 2.803 1.73.348.174.551.145.754-.087.203-.232.87-1.015 1.102-1.363.232-.348.464-.29.783-.174.319.116 2.03.957 2.378 1.131.348.174.58.261.667.406.087.145.087.841-.203 1.657z"/></svg>
-              <span>Ask for Stock</span>
-            </button>
+          <div class="brand-card-btns">
+            <button type="button" class="btn-add-quote ${isAdded ? 'added' : ''}" data-quote-brand="${escapeAttr(s.name)}">${isAdded ? '✓ Added' : '+ Quote'}</button>
+            <a href="/supplier/${s.id}" class="btn-brand-arrow" aria-label="Open ${escapeHtml(s.name)} catalogue" title="View Parts Catalogue">&rarr;</a>
           </div>
         </div>
       `;
 
-      // Apple interactive cursor spotlight physics
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-      });
-
-      // Quick WhatsApp button handler
-      const waBtn = card.querySelector('.btn-quick-wa');
-      if (waBtn) {
-        waBtn.onclick = (e) => {
+      const quoteBtn = card.querySelector('.btn-add-quote');
+      if (quoteBtn) {
+        quoteBtn.addEventListener('click', (e) => {
           e.preventDefault();
-          const message = buildBrandInquiryMessage(s.name);
-          const num = window.whatsappNumber || whatsappNumber || '';
-          const link = buildContactLink(num, message);
-          if (link) window.open(link, '_blank', 'noopener,noreferrer');
-        };
+          e.stopPropagation();
+          toggleQuoteItem(s.name);
+        });
       }
 
       grid.appendChild(card);
@@ -476,16 +494,16 @@ function initHomePage() {
     }
 
     const filtered = brandList.filter((b) => {
-      // Category filter
       if (activeCategory !== 'all') {
         const cat = (b.category || '').toLowerCase();
         const catLabel = (b.categoryLabel || '').toLowerCase();
-        if (!cat.includes(activeCategory) && !catLabel.includes(activeCategory)) {
+        const matchSuspensionGroup = activeCategory === 'suspension' && (cat.includes('suspension') || cat.includes('rubber'));
+        const matchFilterGroup = activeCategory === 'filtration' && (cat.includes('filtration') || cat.includes('electrical'));
+        if (!matchSuspensionGroup && !matchFilterGroup && !cat.includes(activeCategory) && !catLabel.includes(activeCategory)) {
           return false;
         }
       }
 
-      // Query filter
       if (query) {
         const nameMatch = b.name.toLowerCase().includes(query);
         const descMatch = (b.description || '').toLowerCase().includes(query);
@@ -503,9 +521,8 @@ function initHomePage() {
     try {
       const data = await fetchJson('/api/suppliers');
       if (Array.isArray(data) && data.length > 0) {
-        // Merge API data with official enriched list
         brandList = data.map((item) => {
-          const match = OFFICIAL_DISTRIBUTORS.find(d => 
+          const match = OFFICIAL_DISTRIBUTORS.find(d =>
             d.name.toLowerCase() === item.name.toLowerCase() ||
             (d.name === 'HL Mando' && item.name.toLowerCase().includes('hl mando'))
           );
@@ -537,119 +554,239 @@ function initHomePage() {
     }
 
     renderBrands(brandList);
-    updateBrandCounters(brandList.length, brandList.length);
+    updateBrandCounters(brandList.length);
     updateBrandSelectOptions(brandList);
-    updateFooterBrandLinks(brandList);
+  }
 
-    // Search events
-    if (searchInput) {
-      searchInput.addEventListener('input', applyFilters);
-    }
-    if (clearBtn) {
-      clearBtn.addEventListener('click', () => {
-        searchInput.value = '';
-        applyFilters();
-        searchInput.focus();
+  // Header search
+  if (searchInput) {
+    searchInput.addEventListener('input', applyFilters);
+  }
+  if (headerSearchForm) {
+    headerSearchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      applyFilters();
+      const target = document.getElementById('brandsSection');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      applyFilters();
+      searchInput.focus();
+    });
+  }
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      setActiveCategory('all', false);
+    });
+  }
+
+  // Category filter pills
+  if (componentPills) {
+    componentPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.comp-pill');
+      if (!btn) return;
+      setActiveCategory(btn.getAttribute('data-category') || 'all', false);
+    });
+  }
+
+  // Dark sub-nav category links & footer category links
+  document.querySelectorAll('.subnav-item[data-cat-filter], [data-cat-jump]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const cat = el.getAttribute('data-cat-filter') || el.getAttribute('data-cat-jump') || 'all';
+      setActiveCategory(cat, true);
+    });
+  });
+
+  // Vehicle Search Card
+  const vsMake = document.getElementById('vsMake');
+  const vsModel = document.getElementById('vsModel');
+  const vsCategory = document.getElementById('vsCategory');
+  const vsForm = document.getElementById('vehicleSearchForm');
+
+  if (vsMake && vsModel) {
+    vsMake.addEventListener('change', () => {
+      const make = vsMake.value;
+      const models = VEHICLE_MODELS[make] || [];
+      vsModel.innerHTML = make
+        ? '<option value="">All ' + escapeHtml(make) + ' Models</option>'
+        : '<option value="">Select Make First</option>';
+      models.forEach((m) => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        vsModel.appendChild(opt);
       });
-    }
+    });
+  }
 
-    // Reset button
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        if (searchInput) searchInput.value = '';
-        activeCategory = 'all';
-        if (componentPills) {
-          componentPills.querySelectorAll('.comp-pill').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-category') === 'all');
-          });
-        }
-        applyFilters();
+  if (vsForm) {
+    vsForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const make = vsMake ? vsMake.value : '';
+      const model = vsModel ? vsModel.value : '';
+      const cat = vsCategory ? vsCategory.value : 'all';
+
+      const vehicleStr = [make, model].filter(Boolean).join(' ');
+      const vInput = document.getElementById('widgetVehicleInput');
+      if (vehicleStr && vInput) {
+        vInput.value = vehicleStr;
+      }
+
+      setActiveCategory(cat, true);
+      if (vehicleStr) {
+        showToast(`Showing matching brands for ${vehicleStr}`);
+      }
+    });
+  }
+
+  // Top Categories 12-tile clicks -> add to Quote List
+  const topCatGrid = document.getElementById('topCategoriesGrid');
+  if (topCatGrid) {
+    topCatGrid.addEventListener('click', (e) => {
+      const tile = e.target.closest('.cat-tile[data-quote-item]');
+      if (!tile) return;
+      toggleQuoteItem(tile.getAttribute('data-quote-item'));
+    });
+  }
+
+  // Clear Quote List
+  const clearQuoteBtn = document.getElementById('clearQuoteListBtn');
+  if (clearQuoteBtn) {
+    clearQuoteBtn.addEventListener('click', () => {
+      quoteItems.length = 0;
+      renderQuoteList();
+      showToast('Quote list cleared');
+    });
+  }
+
+  // Counter Fast-Track RC/Photo WhatsApp button
+  const ftWaBtn = document.getElementById('fastTrackWaBtn');
+  if (ftWaBtn) {
+    ftWaBtn.addEventListener('click', () => {
+      const msg =
+        'Hello Sai Rudra Motors,\n' +
+        'I am sending a photo of the old part / vehicle RC copy to verify exact fitment.\n' +
+        'Please quote stock availability and rates.';
+      const num = window.whatsappNumber || whatsappNumber || '';
+      const link = buildContactLink(num, msg);
+      if (link) window.open(link, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  // Request Trade Terms banner button
+  const tradeTermsBtn = document.getElementById('requestTradeTermsBtn');
+  if (tradeTermsBtn) {
+    tradeTermsBtn.addEventListener('click', () => {
+      const enqSel = document.getElementById('widgetEnquiryTypeSelect');
+      if (enqSel) enqSel.value = 'Workshop / Garage Bulk';
+      const target = document.getElementById('quickInquiry');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        document.getElementById('widgetNameInput')?.focus();
+      }, 400);
+    });
+  }
+
+  // Most Searched Vehicle Spares Directory clicks
+  document.querySelectorAll('.dir-link[data-vehicle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const vehicle = btn.getAttribute('data-vehicle') || '';
+      const part = btn.getAttribute('data-part') || '';
+      const vInput = document.getElementById('widgetVehicleInput');
+      const pInput = document.getElementById('widgetPartInput');
+      if (vInput) vInput.value = vehicle;
+      if (pInput) pInput.value = part;
+      const target = document.getElementById('quickInquiry');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast(`Prefilled enquiry for ${vehicle} ${part}`);
+    });
+  });
+
+  function buildEnquiryPayload() {
+    const name = document.getElementById('widgetNameInput')?.value.trim() || '';
+    const phone = document.getElementById('widgetPhoneInput')?.value.trim() || '';
+    const enquiryType = document.getElementById('widgetEnquiryTypeSelect')?.value.trim() || '';
+    const brand = document.getElementById('widgetBrandSelect')?.value.trim() || 'Any Brand';
+    const vehicle = document.getElementById('widgetVehicleInput')?.value.trim() || '';
+    const rawPart = document.getElementById('widgetPartInput')?.value.trim() || '';
+    const combinedParts = [
+      ...(quoteItems.length > 0 ? ['Quote List: ' + quoteItems.join(', ')] : []),
+      ...(rawPart ? [rawPart] : []),
+    ].join(' | ') || 'Genuine Replacement Parts';
+
+    const message =
+      'Hello Sai Rudra Motors,\n' +
+      'I want to check stock and rates:\n\n' +
+      (name ? '• Name: ' + name + '\n' : '') +
+      (phone ? '• Phone: ' + phone + '\n' : '') +
+      (enquiryType ? '• Enquiry Type: ' + enquiryType + '\n' : '') +
+      '• Brand: ' + brand + '\n' +
+      (vehicle ? '• Vehicle & Year: ' + vehicle + '\n' : '') +
+      '• Parts Needed: ' + combinedParts + '\n\n' +
+      'Please confirm availability and rates. Thank you.';
+
+    return { name, phone, enquiryType, brand, vehicle, part: combinedParts, message };
+  }
+
+  // Copy Text button
+  const copyBtn = document.getElementById('copyEnquiryBtn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      const { message } = buildEnquiryPayload();
+      try {
+        await navigator.clipboard.writeText(message);
+        showToast('Enquiry text copied to clipboard');
+      } catch {
+        showToast('Unable to copy text', 'error');
+      }
+    });
+  }
+
+  // Stock & Price Enquiry form submit
+  if (quoteForm) {
+    quoteForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const { name, phone, enquiryType, brand, vehicle, part, message } = buildEnquiryPayload();
+
+      if (!name) {
+        showToast('Please enter your name or workshop', 'error');
+        document.getElementById('widgetNameInput')?.focus();
+        return;
+      }
+      if (!phone) {
+        showToast('Please enter your phone number', 'error');
+        document.getElementById('widgetPhoneInput')?.focus();
+        return;
+      }
+      if (!enquiryType) {
+        showToast('Please select an enquiry type', 'error');
+        document.getElementById('widgetEnquiryTypeSelect')?.focus();
+        return;
+      }
+      if (!vehicle) {
+        showToast('Please enter your vehicle model and year', 'error');
+        document.getElementById('widgetVehicleInput')?.focus();
+        return;
+      }
+
+      fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, phone, enquiryType, brand, vehicle, part }),
+        keepalive: true,
+      }).catch((err) => {
+        console.warn('Lead persistence notice:', err);
       });
-    }
 
-    // Component Category Pills events (Interactive System Navigator)
-    if (componentPills) {
-      componentPills.addEventListener('click', (e) => {
-        const btn = e.target.closest('.comp-pill');
-        if (!btn) return;
-        componentPills.querySelectorAll('.comp-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeCategory = btn.getAttribute('data-category') || 'all';
-        applyFilters();
-
-        // Smooth scroll toward results if filtering
-        if (activeCategory !== 'all') {
-          const target = document.getElementById('brandsSection');
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }
-      });
-    }
-
-    // Quick Workshop Quote form handler
-    if (quoteForm) {
-      quoteForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('widgetNameInput')?.value.trim();
-        const phone = document.getElementById('widgetPhoneInput')?.value.trim();
-        const enquiryType = document.getElementById('widgetEnquiryTypeSelect')?.value.trim();
-        const brand = document.getElementById('widgetBrandSelect')?.value.trim();
-        const vehicle = document.getElementById('widgetVehicleInput')?.value.trim();
-        const part = document.getElementById('widgetPartInput')?.value.trim() || 'Genuine Replacement Parts';
-
-        if (!name) {
-          showToast('Please enter your name', 'error');
-          document.getElementById('widgetNameInput')?.focus();
-          return;
-        }
-        if (!phone) {
-          showToast('Please enter your phone number', 'error');
-          document.getElementById('widgetPhoneInput')?.focus();
-          return;
-        }
-        if (!enquiryType) {
-          showToast('Please select an enquiry type', 'error');
-          document.getElementById('widgetEnquiryTypeSelect')?.focus();
-          return;
-        }
-        if (!brand) {
-          showToast('Please select a brand from the list', 'error');
-          document.getElementById('widgetBrandSelect')?.focus();
-          return;
-        }
-        if (!vehicle) {
-          showToast('Please enter your vehicle model and year', 'error');
-          document.getElementById('widgetVehicleInput')?.focus();
-          return;
-        }
-
-        const message = 
-          'Hello Sai Rudra Motors,\n' +
-          'I want to check stock and rates:\n\n' +
-          '• Name: ' + name + '\n' +
-          '• Phone: ' + phone + '\n' +
-          '• Enquiry Type: ' + enquiryType + '\n' +
-          '• Brand: ' + brand + '\n' +
-          '• Vehicle & Year: ' + vehicle + '\n' +
-          '• Part Needed: ' + part + '\n\n' +
-          'Please confirm availability and rates. Thank you.';
-
-        // Save inquiry lead to server database (captures lead even if WhatsApp redirect is interrupted)
-        fetch('/api/inquiries', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, phone, enquiryType, brand, vehicle, part }),
-          keepalive: true,
-        }).catch((err) => {
-          console.warn('Lead persistence notice:', err);
-        });
-
-        const num = window.whatsappNumber || whatsappNumber || '';
-        const link = buildContactLink(num, message);
-        if (link) window.open(link, '_blank', 'noopener,noreferrer');
-      });
-    }
+      const num = window.whatsappNumber || whatsappNumber || '';
+      const link = buildContactLink(num, message);
+      if (link) window.open(link, '_blank', 'noopener,noreferrer');
+    });
   }
 
   loadBrands();
